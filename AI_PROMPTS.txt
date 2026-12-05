@@ -1286,3 +1286,18 @@ result sections, backend error messages and search prompts. Added route loading/
 states and adjusted invalid return dates in the shared search form. Lint and TypeScript
 passed; production build was attempted but the existing Google Font download failed.
 ================================================
+### Member 3 — 2026-12-05 16:43 — FLT-17, FLT-03
+Student: Member 3
+Tool: ChatGPT / Codex
+Related Requirements: FLT-17, FLT-03
+Prompt:
+"Implement M2.8 Member 3 task 4: build the Dynamic SSR /flights/[id] detail page
+using serverApi, with notFound for invalid or unknown ids, metadata, local airport
+times, status, duration, all cabins and booking links preserving search passenger
+counts, baggage policy and cancellation tiers. Add a Back to results link."
+How the output was used:
+Added flight details rendering with timezone-aware times, status, per-cabin fares and
+availability, baggage details, and a cancellation tier table. Search cards retain URL
+filters/passenger counts through the details route and booking links. The flight API
+response now includes current status, with a focused service regression test.
+================================================
