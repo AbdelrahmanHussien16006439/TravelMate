@@ -1319,3 +1319,34 @@ URL search and pagination, copyable IDs, create form, backend field/conflict err
 and loading/error states. Frontend lint and TypeScript passed; production build was
 attempted but the shared Google Font download failed.
 ================================================
+### Member 3 — 2026-12-05 18:04 — FLT-01, FLT-03, FLT-08, FLT-09, GEN-02, GEN-13, GEN-16
+Student: Member 3
+Tool: ChatGPT / Codex
+Related Requirements: FLT-01, FLT-03, FLT-08, FLT-09, GEN-02, GEN-13, GEN-16
+Prompt:
+"Implement M2.8 Member 3 task 6: update the airline moderator navigation and Dynamic
+SSR overview with airline profile and scheduled/cancelled flight counts; add profile
+editing and Member 2's one-logo ImageUploader endpoint; add baggage and cancellation
+policy forms with backend field errors and success toasts. Also validate airline
+creation codes as 2–3 letters in CreateAirlineDto and add DTO unit tests."
+How the output was used:
+Added overview stats and navigation links, airline name/code/logo editing, a one-image
+logo upload, and baggage/cancellation policy forms. Added 2–3 letter code validation
+and DTO tests. Frontend lint/build and backend build/test/start checks are recorded
+with this task.
+================================================
+### Member 3 — 2026-12-05 18:46 — FLT-09, GEN-02
+Student: Member 3
+Tool: ChatGPT / Codex
+Related Requirements: FLT-09, GEN-02
+Prompt:
+"Fix invisible cancellation-tier errors in AirlinePoliciesForm. Map backend paths such as
+`tiers.0.refundPercent` to readable row-level messages, only filter those shown paths out
+of FormErrors, validate refund range/days/unique days before saving, and replace visible
+FLT-08/FLT-09 eyebrow codes with plain labels. Commit and push on the existing branch."
+How the output was used:
+Cancellation tier errors now appear under their matching row inputs; duplicate-tier
+messages remain visible at the top. The editor checks nonnegative whole days, refund
+percentages from 0 to 100, and unique day values before sending updates. Replaced the
+visible requirement codes with "Baggage" and "Refunds".
+================================================
