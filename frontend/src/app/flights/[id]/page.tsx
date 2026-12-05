@@ -54,7 +54,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const { id } = await params;
   if (!/^[a-f\d]{24}$/i.test(id)) return { title: "Flight not found" };
   try {
-    const flight = await getFlight(id);
+    const flight = await serverApi.get<FlightDetails>(`/flights/${id}`, { auth: false });
     const route = `${cityName(flight.departureAirport.cityId, flight.departureAirport.iataCode)} to ${cityName(flight.arrivalAirport.cityId, flight.arrivalAirport.iataCode)}`;
     return {
       title: `${flight.flightNumber} · ${route}`,
@@ -207,7 +207,7 @@ export default async function FlightDetailsPage({
           </div>
           {baggagePolicy ? (
             <dl className="mt-5 grid gap-4 sm:grid-cols-2">
-              <div className="rounded-xl bg-background p-4"><dt className="text-sm text-muted">Extra bag price</dt><dd className="mt-1 font-bold">{baggagePolicy.extraBagPrice} per bag</dd></div>
+              <div className="rounded-xl bg-background p-4"><dt className="text-sm text-muted">Extra bag price</dt><dd className="mt-1 font-bold">{formatMoney(baggagePolicy.extraBagPrice)} per bag</dd></div>
               <div className="rounded-xl bg-background p-4"><dt className="text-sm text-muted">Extra bags allowed</dt><dd className="mt-1 font-bold">{baggagePolicy.maxExtraBagsPerPassenger} per passenger</dd></div>
             </dl>
           ) : <p className="mt-5 text-sm text-muted">No additional baggage policy is available.</p>}

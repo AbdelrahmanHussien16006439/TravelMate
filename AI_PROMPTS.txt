@@ -1301,3 +1301,21 @@ availability, baggage details, and a cancellation tier table. Search cards retai
 filters/passenger counts through the details route and booking links. The flight API
 response now includes current status, with a focused service regression test.
 ================================================
+### Member 3 — 2026-12-05 17:25 — FLT-01, GEN-02, GEN-05, GEN-16
+Student: Member 3
+Tool: ChatGPT / Codex
+Related Requirements: FLT-01, GEN-02, GEN-05, GEN-16
+Prompt:
+"Fix the extra bag price on /flights/[id] to use formatMoney, and ensure
+invalid/unknown flight IDs receive the Flight not found metadata title. Then
+implement M2.8 Member 3 task 5: Dynamic SSR /admin/airlines, GET /api/airlines
+with URL q search/pagination, airline ID copy buttons, and a new airline form
+using POST /api/airlines with field-level backend errors and 409 duplicate-code
+handling. Use only shared helpers/UI and my owned folders; run frontend build/lint."
+How the output was used:
+Formatted extra bag prices as money and handled invalid or missing flight metadata
+without catching Next's not-found control flow. Added the dynamic airline directory,
+URL search and pagination, copyable IDs, create form, backend field/conflict errors,
+and loading/error states. Frontend lint and TypeScript passed; production build was
+attempted but the shared Google Font download failed.
+================================================
