@@ -1268,3 +1268,21 @@ and cabin class; added a searchable airport picker with loading/retry/error stat
 TODO for the shared AirportSelect; added flight result cards with local airport times,
 duration, cabin availability, price and detail links.
 ================================================
+### Member 3 — 2026-12-05 16:14 — FLT-11, FLT-12, FLT-15, GEN-02, GEN-04, GEN-05, GEN-16
+Student: Member 3
+Tool: ChatGPT / Codex
+Related Requirements: FLT-11, FLT-12, FLT-15, GEN-02, GEN-04, GEN-05, GEN-16
+Prompt:
+"Implement M2.8 Member 3 task 3: build the Dynamic SSR /flights page. Read from,
+to, departDate, returnDate, passenger and cabin parameters plus filters/sort/page;
+map them to GET /api/flights/search with serverApi; prefill FlightSearchForm; show
+outbound/return FlightCards, price filters, sorting, pagination, empty/error states,
+and a prompt before search. Also adjust return date to departure + 7 days when an
+edited or prefilled return date precedes departure. Run frontend build/lint."
+How the output was used:
+Replaced the flight search placeholder with dynamic server rendering, correct backend
+query mapping, filters and pagination that retain URL state, one-way and round-trip
+result sections, backend error messages and search prompts. Added route loading/error
+states and adjusted invalid return dates in the shared search form. Lint and TypeScript
+passed; production build was attempted but the existing Google Font download failed.
+================================================

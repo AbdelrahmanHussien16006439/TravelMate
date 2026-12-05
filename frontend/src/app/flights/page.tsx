@@ -1,8 +1,174 @@
-// PLACEHOLDER — OWNER: Member 3 (TEAM_PLAN M2.3, M2.8). Replace this file with the real page.
-import { ComingSoon } from "@/components/layout/ComingSoon";
+import type { Metadata } from "next";
+import { Badge, Button, Card, EmptyState, ErrorState, Icon, Input, PageHeader, Pagination, Select } from "@/components/ui";
+import { FlightCard } from "@/components/flights/FlightCard";
+import { FlightSearchForm } from "@/components/flights/FlightSearchForm";
+import type { FlightSearchValues, FlightSummary } from "@/components/flights/types";
+import { serverApi } from "@/lib/api/server";
+import type { Paginated } from "@/types/api";
 
-export const metadata = { title: "Search flights" };
+export const dynamic = "force-dynamic";
 
-export default function FlightsPage() {
-  return <ComingSoon title="Search flights" owner="Member 3" requirements="FLT-11, FLT-12, FLT-15" />;
+export const metadata: Metadata = {
+  title: "Search flights",
+  description: "Search available flights by route, travel dates, passengers, and cabin class.",
+};
+
+type SearchParams = Record<string, string | string[] | undefined>;
+
+type OneWayResults = Paginated<FlightSummary>;
+
+interface RoundTripResults {
+  outbound: FlightSummary[];
+  return: FlightSummary[];
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+}
+
+type FlightSearchResponse = OneWayResults | RoundTripResults;
+
+function first(value: string | string[] | undefined): string | undefined {
+  return Array.isArray(value) ? value[0] : value;
+}
+
+function count(value: string | undefined, fallback: number): number {
+  return value === undefined || value === "" ? fallback : Number(value);
+}
+
+function inputCount(value: string | undefined, fallback: number): number {
+  const parsed = count(value, fallback);
+  return Number.isFinite(parsed) && Number.isInteger(parsed) ? parsed : fallback;
+}
+
+function filterPrice(value?: string): number | undefined {
+  if (value === undefined || value === "") return undefined;
+  return Number(value);
+}
+
+function hasOutbound(results: FlightSearchResponse): results is RoundTripResults {
+  return "outbound" in results;
+}
+
+function SearchFilters({ params }: { params: SearchParams }) {
+  const value = (key: string) => first(params[key]);
+
+  return (
+    <Card className="p-4 sm:p-5">
+      <form action="/flights" method="get" className="space-y-4">
+        {(["from", "to", "departDate", "returnDate", "adults", "children", "infants", "cabinClass"] as const).map((key) => {
+          const fieldValue = value(key);
+          return fieldValue ? <input key={key} type="hidden" name={key} value={fieldValue} /> : null;
+        })}
+        <div className="flex items-center gap-2 text-sm font-semibold"><Icon name="search" className="h-4 w-4 text-primary" />Refine your results</div>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1.4fr_auto] lg:items-end">
+          <div className="space-y-1">
+            <label htmlFor="min-price" className="block text-sm font-semibold">Minimum price</label>
+            <Input id="min-price" name="minPrice" type="number" min="0" step="0.01" placeholder="No minimum" defaultValue={value("minPrice")} />
+          </div>
+          <div className="space-y-1">
+            <label htmlFor="max-price" className="block text-sm font-semibold">Maximum price</label>
+            <Input id="max-price" name="maxPrice" type="number" min="0" step="0.01" placeholder="No maximum" defaultValue={value("maxPrice")} />
+          </div>
+          <div className="space-y-1">
+            <label htmlFor="sort-by" className="block text-sm font-semibold">Sort by</label>
+            <Select id="sort-by" name="sortBy" defaultValue={value("sortBy") ?? "departureTime"}>
+              <option value="departureTime">Departure time</option>
+              <option value="price">Lowest price</option>
+              <option value="duration">Shortest duration</option>
+            </Select>
+          </div>
+          <Button type="submit" variant="secondary" className="w-full lg:w-auto">Apply filters</Button>
+        </div>
+      </form>
+    </Card>
+  );
+}
+
+function FlightList({ flights, title, emptyMessage }: { flights: FlightSummary[]; title: string; emptyMessage: string }) {
+  return (
+    <section aria-label={title} className="space-y-4">
+      <div className="flex flex-wrap items-center gap-3">
+        <h2 className="text-2xl font-extrabold">{title}</h2>
+        <Badge tone="blue">{flights.length} {flights.length === 1 ? "flight" : "flights"}</Badge>
+      </div>
+      {flights.length ? (
+        <div className="space-y-4">{flights.map((flight) => <FlightCard key={flight.id} flight={flight} />)}</div>
+      ) : (
+        <EmptyState title="No flights found" message={emptyMessage} icon="plane" />
+      )}
+    </section>
+  );
+}
+
+export default async function FlightsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
+  const params = await searchParams;
+  const value = (key: string) => first(params[key]);
+  const from = value("from");
+  const to = value("to");
+  const departDate = value("departDate");
+  const returnDate = value("returnDate");
+  const initialValues: FlightSearchValues = {
+    from,
+    to,
+    departDate,
+    returnDate,
+    adults: inputCount(value("adults"), 1),
+    children: inputCount(value("children"), 0),
+    infants: inputCount(value("infants"), 0),
+    cabinClass: value("cabinClass") ?? "economy",
+  };
+  const canSearch = Boolean(from && to && departDate);
+
+  let results: FlightSearchResponse | null = null;
+  let errorMessage: string | null = null;
+  if (canSearch) {
+    try {
+      results = await serverApi.get<FlightSearchResponse>("/flights/search", {
+        query: {
+          fromAirportId: from,
+          toAirportIds: [to],
+          departDate,
+          returnDate,
+          adults: count(value("adults"), 1),
+          children: count(value("children"), 0),
+          infants: count(value("infants"), 0),
+          cabinClass: value("cabinClass") || undefined,
+          minPrice: filterPrice(value("minPrice")),
+          maxPrice: filterPrice(value("maxPrice")),
+          sortBy: value("sortBy") || "departureTime",
+          page: count(value("page"), 1),
+        },
+      });
+    } catch (error) {
+      errorMessage = error instanceof Error ? error.message : "The flight search could not be completed.";
+    }
+  }
+
+  const outbound = results ? (hasOutbound(results) ? results.outbound : results.data) : [];
+  const returnFlights = results && hasOutbound(results) ? results.return : undefined;
+
+  return (
+    <div className="space-y-8">
+      <PageHeader eyebrow="Flights" title="Find your next flight" description="Compare routes, schedules and fares from airlines around the world." />
+      <FlightSearchForm key={JSON.stringify(initialValues)} initialValues={initialValues} />
+
+      {!canSearch ? (
+        <EmptyState
+          title="Start with your route"
+          message="Choose departure and arrival airports and a travel date above to see available flights. You can add a return date for a round trip."
+          icon="plane"
+        />
+      ) : errorMessage ? (
+        <ErrorState title="We couldn't find flights right now" message={errorMessage} />
+      ) : results ? (
+        <div className="space-y-8">
+          <SearchFilters params={params} />
+          <FlightList flights={outbound} title="Outbound flights" emptyMessage="No outbound flights match this route and these filters. Try a different date or widen the price range." />
+          {returnFlights && <FlightList flights={returnFlights} title="Return flights" emptyMessage="No return flights match this route and these filters. Try a different return date." />}
+          <Pagination page={results.page} totalPages={results.totalPages} basePath="/flights" searchParams={params} />
+        </div>
+      ) : null}
+    </div>
+  );
 }
