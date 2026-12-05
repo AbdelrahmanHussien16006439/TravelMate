@@ -85,7 +85,7 @@ function SearchFilters({ params }: { params: SearchParams }) {
   );
 }
 
-function FlightList({ flights, title, emptyMessage }: { flights: FlightSummary[]; title: string; emptyMessage: string }) {
+function FlightList({ flights, title, emptyMessage, searchParams }: { flights: FlightSummary[]; title: string; emptyMessage: string; searchParams: Record<string, string | undefined> }) {
   return (
     <section aria-label={title} className="space-y-4">
       <div className="flex flex-wrap items-center gap-3">
@@ -93,7 +93,7 @@ function FlightList({ flights, title, emptyMessage }: { flights: FlightSummary[]
         <Badge tone="blue">{flights.length} {flights.length === 1 ? "flight" : "flights"}</Badge>
       </div>
       {flights.length ? (
-        <div className="space-y-4">{flights.map((flight) => <FlightCard key={flight.id} flight={flight} />)}</div>
+        <div className="space-y-4">{flights.map((flight) => <FlightCard key={flight.id} flight={flight} searchParams={searchParams} />)}</div>
       ) : (
         <EmptyState title="No flights found" message={emptyMessage} icon="plane" />
       )}
@@ -117,6 +117,20 @@ export default async function FlightsPage({ searchParams }: { searchParams: Prom
     children: inputCount(value("children"), 0),
     infants: inputCount(value("infants"), 0),
     cabinClass: value("cabinClass") ?? "economy",
+  };
+  const resultSearchParams = {
+    from,
+    to,
+    departDate,
+    returnDate,
+    adults: value("adults"),
+    children: value("children"),
+    infants: value("infants"),
+    cabinClass: value("cabinClass"),
+    minPrice: value("minPrice"),
+    maxPrice: value("maxPrice"),
+    sortBy: value("sortBy"),
+    page: value("page"),
   };
   const canSearch = Boolean(from && to && departDate);
 
@@ -164,8 +178,8 @@ export default async function FlightsPage({ searchParams }: { searchParams: Prom
       ) : results ? (
         <div className="space-y-8">
           <SearchFilters params={params} />
-          <FlightList flights={outbound} title="Outbound flights" emptyMessage="No outbound flights match this route and these filters. Try a different date or widen the price range." />
-          {returnFlights && <FlightList flights={returnFlights} title="Return flights" emptyMessage="No return flights match this route and these filters. Try a different return date." />}
+          <FlightList flights={outbound} title="Outbound flights" emptyMessage="No outbound flights match this route and these filters. Try a different date or widen the price range." searchParams={resultSearchParams} />
+          {returnFlights && <FlightList flights={returnFlights} title="Return flights" emptyMessage="No return flights match this route and these filters. Try a different return date." searchParams={resultSearchParams} />}
           <Pagination page={results.page} totalPages={results.totalPages} basePath="/flights" searchParams={params} />
         </div>
       ) : null}

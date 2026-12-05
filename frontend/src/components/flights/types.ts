@@ -19,6 +19,7 @@ export interface FlightSummary {
   id: string;
   airline?: { id: string; name: string; code: string };
   flightNumber: string;
+  status: "scheduled" | "cancelled" | "departed";
   departureAirport: AirportSummary;
   arrivalAirport: AirportSummary;
   departureTimeUtc: string;

@@ -11,12 +11,23 @@ function cabinName(value: string): string {
   return value.replace(/_/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
 
-export function FlightCard({ flight }: { flight: FlightSummary }) {
+export function FlightCard({
+  flight,
+  searchParams,
+}: {
+  flight: FlightSummary;
+  searchParams?: Record<string, string | undefined>;
+}) {
   const cheapest = [...flight.cabins].sort((a, b) => a.price - b.price)[0];
   const departureCity = cityName(flight.departureAirport.cityId, flight.departureAirport.iataCode);
   const arrivalCity = cityName(flight.arrivalAirport.cityId, flight.arrivalAirport.iataCode);
   const departureDateTime = formatDateTime(flight.departureTimeUtc, flight.departureAirport.timezone).split(", ");
   const arrivalDateTime = formatDateTime(flight.arrivalTimeUtc, flight.arrivalAirport.timezone).split(", ");
+  const passengerQuery = new URLSearchParams();
+  for (const [key, value] of Object.entries(searchParams ?? {})) {
+    if (value !== undefined) passengerQuery.set(key, value);
+  }
+  const detailHref = `/flights/${flight.id}${passengerQuery.size ? `?${passengerQuery}` : ""}`;
 
   return (
     <Card className="p-4 sm:p-6">
@@ -63,7 +74,7 @@ export function FlightCard({ flight }: { flight: FlightSummary }) {
             <p className="text-2xl font-extrabold text-primary">{cheapest ? formatMoney(cheapest.price) : "Price unavailable"}</p>
             {cheapest && <p className="text-xs text-muted">per passenger</p>}
           </div>
-          <ButtonLink href={`/flights/${flight.id}`} variant="primary" size="sm" aria-label={`View flight ${flight.flightNumber}`}>
+          <ButtonLink href={detailHref} variant="primary" size="sm" aria-label={`View flight ${flight.flightNumber}`}>
             View flight
           </ButtonLink>
         </div>

@@ -44,6 +44,37 @@ function setup(overrides: Record<string, jest.Mock> = {}) {
 }
 
 describe('FlightsService', () => {
+  it('includes current flight status in details', async () => {
+    const departureAirportId = new Types.ObjectId();
+    const arrivalAirportId = new Types.ObjectId();
+    const departureTime = new Date('2027-03-10T08:00:00.000Z');
+    const arrivalTime = new Date('2027-03-10T12:00:00.000Z');
+    const model = {
+      findById: jest.fn().mockReturnValue(exec({
+        ...flight,
+        airlineId,
+        status: FlightStatus.CANCELLED,
+        departureAirportId,
+        arrivalAirportId,
+        departureTime,
+        arrivalTime,
+        cabins: [],
+      })),
+    } as unknown as Model<Flight>;
+    const airlinesService = { findById: jest.fn().mockResolvedValue({ name: 'Cairo Air', code: 'CA', cancellationTiers: [] }) } as unknown as AirlinesService;
+    const referenceDataService = {
+      findAirport: jest.fn()
+        .mockResolvedValueOnce({ _id: departureAirportId, timezone: 'Africa/Cairo' })
+        .mockResolvedValueOnce({ _id: arrivalAirportId, timezone: 'Asia/Dubai' }),
+    };
+    const service = new FlightsService(model, airlinesService, referenceDataService as never);
+
+    await expect(service.getDetails(flightId.toString())).resolves.toMatchObject({
+      id: flightId.toString(),
+      status: FlightStatus.CANCELLED,
+    });
+  });
+
   it('lists only the moderator airline flights with the requested status', async () => {
     const query = {
       sort: jest.fn().mockReturnThis(),
