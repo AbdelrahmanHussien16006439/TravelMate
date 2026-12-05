@@ -1335,3 +1335,18 @@ logo upload, and baggage/cancellation policy forms. Added 2–3 letter code vali
 and DTO tests. Frontend lint/build and backend build/test/start checks are recorded
 with this task.
 ================================================
+### Member 3 — 2026-12-05 18:46 — FLT-09, GEN-02
+Student: Member 3
+Tool: ChatGPT / Codex
+Related Requirements: FLT-09, GEN-02
+Prompt:
+"Fix invisible cancellation-tier errors in AirlinePoliciesForm. Map backend paths such as
+`tiers.0.refundPercent` to readable row-level messages, only filter those shown paths out
+of FormErrors, validate refund range/days/unique days before saving, and replace visible
+FLT-08/FLT-09 eyebrow codes with plain labels. Commit and push on the existing branch."
+How the output was used:
+Cancellation tier errors now appear under their matching row inputs; duplicate-tier
+messages remain visible at the top. The editor checks nonnegative whole days, refund
+percentages from 0 to 100, and unique day values before sending updates. Replaced the
+visible requirement codes with "Baggage" and "Refunds".
+================================================

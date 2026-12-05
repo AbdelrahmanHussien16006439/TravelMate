@@ -4,8 +4,26 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Button, Card, FormErrors, FormField, Input, Table, fieldError } from "@/components/ui";
 import { api } from "@/lib/api/client";
+import { errorMessages } from "@/lib/api/errors";
 import { useToast } from "@/components/ui/Toast";
 import type { AirlineProfile, CancellationTier } from "../types";
+
+type TierField = keyof CancellationTier;
+
+function tierFieldError(error: unknown, index: number, field: TierField): string | undefined {
+  const prefix = `tiers.${index}.${field}`;
+  const message = errorMessages(error).find((item) => item.toLowerCase().startsWith(prefix.toLowerCase()));
+  if (!message) return undefined;
+
+  const detail = message.slice(prefix.length).trim();
+  if (field === "refundPercent") {
+    if (/between 0 and 100|greater than 100|less than 0/i.test(detail)) return "Refund must be between 0 and 100 percent.";
+    return `Refund ${detail}`;
+  }
+  if (/whole number/i.test(detail)) return "Days before departure must be a whole number 0 or greater.";
+  if (/less than 0|negative/i.test(detail)) return "Days before departure cannot be negative.";
+  return `Days before departure ${detail}`;
+}
 
 export function AirlinePoliciesForm({ airline }: { airline: AirlineProfile }) {
   const router = useRouter();
@@ -36,6 +54,21 @@ export function AirlinePoliciesForm({ airline }: { airline: AirlineProfile }) {
   async function saveCancellation(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setCancellationError(null);
+    for (const [index, tier] of tiers.entries()) {
+      if (!Number.isInteger(tier.daysBefore) || tier.daysBefore < 0) {
+        setCancellationError(new Error(`tiers.${index}.daysBefore must be a whole number 0 or greater`));
+        return;
+      }
+      if (!Number.isFinite(tier.refundPercent) || tier.refundPercent < 0 || tier.refundPercent > 100) {
+        setCancellationError(new Error(`tiers.${index}.refundPercent must be between 0 and 100`));
+        return;
+      }
+    }
+    const dayValues = tiers.map((tier) => tier.daysBefore);
+    if (new Set(dayValues).size !== dayValues.length) {
+      setCancellationError(new Error("Days before departure must be unique across cancellation tiers."));
+      return;
+    }
     setCancellationBusy(true);
     try {
       await api.put(`/airlines/${airline._id}/cancellation-policy`, { tiers });
@@ -61,7 +94,7 @@ export function AirlinePoliciesForm({ airline }: { airline: AirlineProfile }) {
     <div className="space-y-6">
       <Card>
         <div className="mb-5">
-          <p className="text-xs font-bold uppercase tracking-wider text-accent">FLT-08</p>
+          <p className="text-xs font-bold uppercase tracking-wider text-accent">Baggage</p>
           <h2 className="mt-1 text-xl font-bold">Baggage policy</h2>
           <p className="mt-1 text-sm text-muted">Set the extra bag price and the maximum extra bags each passenger may add.</p>
         </div>
@@ -81,24 +114,24 @@ export function AirlinePoliciesForm({ airline }: { airline: AirlineProfile }) {
 
       <Card>
         <div className="mb-5">
-          <p className="text-xs font-bold uppercase tracking-wider text-accent">FLT-09</p>
+          <p className="text-xs font-bold uppercase tracking-wider text-accent">Refunds</p>
           <h2 className="mt-1 text-xl font-bold">Cancellation tiers</h2>
           <p className="mt-1 text-sm text-muted">Add the number of days before departure and the refund percentage for each tier. Day values must be unique.</p>
         </div>
         <form onSubmit={saveCancellation} noValidate className="space-y-4">
-          <FormErrors error={cancellationError} fields={["daysBefore", "refundPercent", "tiers"]} />
+          <FormErrors error={cancellationError} fields={tiers.flatMap((_, index) => [`tiers.${index}.daysBefore`, `tiers.${index}.refundPercent`])} />
           <Table>
             <thead><tr><th>Days before departure</th><th>Refund percentage</th><th><span className="sr-only">Remove tier</span></th></tr></thead>
             <tbody>
               {tiers.map((tier, index) => (
                 <tr key={index}>
                   <td className="min-w-44">
-                    <FormField label={`Tier ${index + 1} · days`} htmlFor={`tier-${index}-days`} error={fieldError(cancellationError, "daysBefore")}>
+                    <FormField label={`Tier ${index + 1} · days`} htmlFor={`tier-${index}-days`} error={tierFieldError(cancellationError, index, "daysBefore")}>
                       <Input id={`tier-${index}-days`} type="number" min="0" step="1" value={tier.daysBefore} onChange={(event) => updateTier(index, "daysBefore", Number(event.target.value))} />
                     </FormField>
                   </td>
                   <td className="min-w-44">
-                    <FormField label={`Tier ${index + 1} · refund percent`} htmlFor={`tier-${index}-refund`} error={fieldError(cancellationError, "refundPercent")}>
+                    <FormField label={`Tier ${index + 1} · refund percent`} htmlFor={`tier-${index}-refund`} error={tierFieldError(cancellationError, index, "refundPercent")}>
                       <Input id={`tier-${index}-refund`} type="number" min="0" max="100" step="1" value={tier.refundPercent} onChange={(event) => updateTier(index, "refundPercent", Number(event.target.value))} />
                     </FormField>
                   </td>
