@@ -17,12 +17,23 @@ function dateAfter(days: number): string {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 }
 
+function dateAfterDate(value: string, days: number): string {
+  const [year, month, day] = value.split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day + days));
+  return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}-${String(date.getUTCDate()).padStart(2, "0")}`;
+}
+
 export function FlightSearchForm({ initialValues = {} }: { initialValues?: FlightSearchValues }) {
   const router = useRouter();
   const [from, setFrom] = useState(initialValues.from ?? "");
   const [to, setTo] = useState(initialValues.to ?? "");
   const [departDate, setDepartDate] = useState(initialValues.departDate ?? dateAfter(14));
-  const [returnDate, setReturnDate] = useState(initialValues.returnDate ?? dateAfter(21));
+  const initialReturnDate = initialValues.returnDate ?? dateAfter(21);
+  const [returnDate, setReturnDate] = useState(
+    initialValues.departDate && initialReturnDate < initialValues.departDate
+      ? dateAfterDate(initialValues.departDate, 7)
+      : initialReturnDate,
+  );
   const [adults, setAdults] = useState(initialValues.adults ?? 1);
   const [children, setChildren] = useState(initialValues.children ?? 0);
   const [infants, setInfants] = useState(initialValues.infants ?? 0);
@@ -82,7 +93,20 @@ export function FlightSearchForm({ initialValues = {} }: { initialValues?: Fligh
           <AirportField id="flight-to" label="Going to" value={to} onChange={setTo} excludeAirportId={from} required />
           <div className="space-y-1">
             <label htmlFor="depart-date" className="block text-sm font-semibold">Departure date <span className="text-danger">*</span></label>
-            <Input id="depart-date" type="date" min={today} value={departDate} required onChange={(event) => setDepartDate(event.target.value)} />
+            <Input
+              id="depart-date"
+              type="date"
+              min={today}
+              value={departDate}
+              required
+              onChange={(event) => {
+                const nextDepartDate = event.target.value;
+                setDepartDate(nextDepartDate);
+                if (nextDepartDate && returnDate < nextDepartDate) {
+                  setReturnDate(dateAfterDate(nextDepartDate, 7));
+                }
+              }}
+            />
           </div>
           <div className="space-y-1">
             <label htmlFor="return-date" className="block text-sm font-semibold">Return date</label>
