@@ -51,6 +51,29 @@ describe('AirlinesService', () => {
     expect(model.create).toHaveBeenCalledWith({ name: 'Cairo Air', code: 'CA' });
   });
 
+  it('lists airlines with a case-insensitive name or code search and pagination', async () => {
+    const query = {
+      sort: jest.fn().mockReturnThis(),
+      skip: jest.fn().mockReturnThis(),
+      limit: jest.fn().mockReturnThis(),
+      exec: jest.fn().mockResolvedValue([airline]),
+    };
+    const { service } = setup({
+      find: jest.fn().mockReturnValue(query),
+      countDocuments: jest.fn().mockReturnValue(exec(1)),
+    });
+
+    await expect(service.list({ q: ' ca ', page: 2 })).resolves.toEqual({
+      data: [airline], page: 2, limit: 10, total: 1, totalPages: 1,
+    });
+    expect((service as unknown as { airlineModel: { find: jest.Mock } }).airlineModel.find).toHaveBeenCalledWith({
+      $or: [
+        { name: { $regex: 'ca', $options: 'i' } },
+        { code: { $regex: 'ca', $options: 'i' } },
+      ],
+    });
+  });
+
   it('maps duplicate codes to a conflict', async () => {
     const { service } = setup({ create: jest.fn().mockRejectedValue({ code: 11000 }) });
     await expect(service.create({ name: 'Other', code: 'CA' })).rejects.toBeInstanceOf(

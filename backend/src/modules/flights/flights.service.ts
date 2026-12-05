@@ -24,6 +24,8 @@ import { CreateFlightDto } from './dto/create-flight.dto';
 import { UpdateFlightDto } from './dto/update-flight.dto';
 import { FlightSortBy, SearchFlightsDto } from './dto/search-flights.dto';
 import { Flight } from './schemas/flight.schema';
+import { ListMyFlightsQueryDto } from './dto/list-my-flights-query.dto';
+import { paginate } from '../../common/utils/pagination';
 
 @Injectable()
 export class FlightsService {
@@ -40,6 +42,13 @@ export class FlightsService {
     const flight = await this.flightModel.findById(id).exec();
     if (!flight) throw new NotFoundException('Flight not found');
     return flight;
+  }
+
+  async findMine(query: ListMyFlightsQueryDto, user: JwtUser) {
+    const airlineId = this.getProviderObjectId(user);
+    const filter: Record<string, unknown> = { airlineId };
+    if (query.status) filter.status = query.status;
+    return paginate(this.flightModel, filter, query.page, { sort: { departureTime: -1 } });
   }
 
   async create(dto: CreateFlightDto, user: JwtUser): Promise<Flight> {

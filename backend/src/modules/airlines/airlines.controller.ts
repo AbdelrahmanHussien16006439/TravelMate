@@ -5,6 +5,7 @@ import {
   HttpCode,
   HttpStatus,
   Param,
+  Query,
   Patch,
   Post,
   Put,
@@ -23,6 +24,7 @@ import {
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
+  ApiForbiddenResponse,
   ApiPayloadTooLargeResponse,
   ApiTags,
 } from '@nestjs/swagger';
@@ -38,11 +40,24 @@ import { UpdateBaggagePolicyDto } from './dto/update-baggage-policy.dto';
 import { UpdateCancellationPolicyDto } from './dto/update-cancellation-policy.dto';
 import { UpdateAirlineDto } from './dto/update-airline.dto';
 import { AirlinesService } from './airlines.service';
+import { ListAirlinesQueryDto } from './dto/list-airlines-query.dto';
 
 @ApiTags('airlines')
 @Controller('airlines')
 export class AirlinesController {
   constructor(private readonly airlinesService: AirlinesService) {}
+
+  @Get()
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.ADMIN)
+  @ApiCookieAuth('access_token')
+  @ApiOperation({ summary: 'List airlines for admin tools (paginated)' })
+  @ApiOkResponse({ description: 'Paginated airline directory' })
+  @ApiBadRequestResponse({ description: 'Invalid page or search query' })
+  @ApiForbiddenResponse({ description: 'Admin role required' })
+  list(@Query() query: ListAirlinesQueryDto) {
+    return this.airlinesService.list(query);
+  }
 
   @Post()
   @UseGuards(JwtAuthGuard, RolesGuard)
