@@ -4,8 +4,9 @@ import { DashboardShell, type SidebarLink } from "@/components/layout/Sidebar";
 
 const LINKS: SidebarLink[] = [
   { href: "/moderator/airline", label: "Overview" },
-  // Member 3: e.g. { href: "/moderator/airline/profile", label: "Airline profile" },
-  //               { href: "/moderator/airline/flights", label: "Flights" },
+  { href: "/moderator/airline/profile", label: "Airline profile" },
+  { href: "/moderator/airline/policies", label: "Baggage & cancellation" },
+  { href: "/moderator/airline/flights", label: "Flights" },
 ];
 
 export default async function AirlineModeratorLayout({ children }: LayoutProps<"/moderator/airline">) {
