@@ -15,6 +15,8 @@ interface AirportFieldProps {
   onChange: (airportId: string) => void;
   excludeAirportId?: string;
   required?: boolean;
+  fieldErrorMessage?: string;
+  disabled?: boolean;
 }
 
 function cityName(airport: AirportSummary): string {
@@ -27,7 +29,7 @@ function optionLabel(airport: AirportSummary): string {
   return `${city ? `${city} · ` : ""}${airport.name} (${airport.iataCode})`;
 }
 
-export function AirportField({ id, label, value, onChange, excludeAirportId, required }: AirportFieldProps) {
+export function AirportField({ id, label, value, onChange, excludeAirportId, required, fieldErrorMessage, disabled }: AirportFieldProps) {
   const listId = useId();
   const [search, setSearch] = useState("");
   const [airports, setAirports] = useState<AirportSummary[]>([]);
@@ -65,10 +67,11 @@ export function AirportField({ id, label, value, onChange, excludeAirportId, req
   const options = airports.filter((airport) => airport._id !== excludeAirportId);
 
   return (
-    <FormField label={label} htmlFor={id} required={required}>
+    <FormField label={label} htmlFor={id} required={required} error={fieldErrorMessage}>
       <div className="relative">
         <Input
           id={id}
+          disabled={disabled}
           role="combobox"
           aria-autocomplete="list"
           aria-controls={listId}
