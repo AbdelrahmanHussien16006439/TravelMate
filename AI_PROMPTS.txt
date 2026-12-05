@@ -1238,3 +1238,18 @@ line-icon set (components/ui/Icon.tsx) and removed every emoji from the shared U
 states, toasts, placeholders, auth and admin pages. PageHeader strips emojis and EmptyState maps old emoji props
 to icons, so other members' pages follow. Tested desktop and phone in the browser.
 ================================================
+### Member 3 — 2026-12-05 — ACC-13, FLT-03, GEN-05
+Student: Member 3
+Tool: ChatGPT / Codex
+Related Requirements: ACC-13, FLT-03, GEN-05
+Prompt:
+"Implement M2.8 Member 3 task 1: add admin GET /api/airlines with paginated q
+search and airline-moderator GET /api/flights/mine with paginated status filter.
+Add validated DTOs, Swagger docs, focused unit tests, build/test and server startup
+verification, and log the work."
+How the output was used:
+Added role-protected list routes, shared pagination responses, case-insensitive airline
+name/code search, and a moderator flight filter scoped to the authenticated provider.
+Added DTO validation and service tests. Frontend build was attempted but Next.js could
+not download the existing Plus Jakarta Sans Google Font in this environment.
+================================================

@@ -44,6 +44,24 @@ function setup(overrides: Record<string, jest.Mock> = {}) {
 }
 
 describe('FlightsService', () => {
+  it('lists only the moderator airline flights with the requested status', async () => {
+    const query = {
+      sort: jest.fn().mockReturnThis(),
+      skip: jest.fn().mockReturnThis(),
+      limit: jest.fn().mockReturnThis(),
+      exec: jest.fn().mockResolvedValue([flight]),
+    };
+    const { service, model } = setup({
+      find: jest.fn().mockReturnValue(query),
+      countDocuments: jest.fn().mockReturnValue(exec(1)),
+    });
+
+    await expect(service.findMine({ status: FlightStatus.SCHEDULED, page: 1 }, moderator)).resolves.toEqual({
+      data: [flight], page: 1, limit: 10, total: 1, totalPages: 1,
+    });
+    expect(model.find).toHaveBeenCalledWith({ airlineId, status: FlightStatus.SCHEDULED });
+  });
+
   it('locks airport changes when bookings exist and notifies confirmed passengers after time changes', async () => {
     const departureAirportId = new Types.ObjectId();
     const arrivalAirportId = new Types.ObjectId();
