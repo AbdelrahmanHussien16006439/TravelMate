@@ -1350,3 +1350,12 @@ messages remain visible at the top. The editor checks nonnegative whole days, re
 percentages from 0 to 100, and unique day values before sending updates. Replaced the
 visible requirement codes with "Baggage" and "Refunds".
 ================================================
+### Member 3 - 2026-12-05 - FLT-03, FLT-04, FLT-05, FLT-06
+Student: Member 3
+Tool: ChatGPT / Codex
+Related Requirements: FLT-03, FLT-04, FLT-05, FLT-06
+Prompt:
+"Implement M2.8 Member 3 task 7: add Dynamic SSR airline moderator flight management at /moderator/airline/flights with status tabs, pagination, local departure display, and edit/cancel/bookings actions; add a flight creation form with airport selection and cabin creation; add scheduled flight editing for times and cabins; and add cancellation confirmation with { confirm: true }. Follow the exact backend bodies and rules in TEAM_PLAN.md Part A Section 7, show backend field errors, use existing UI helpers, and commit and push the work."
+How the output was used:
+Added moderator flight list, create, scheduled edit, and cancellation flows. The mine endpoint now populates airport IATA/timezone fields for the list, with a service test. Frontend lint and TypeScript pass; the production build could not fetch Plus Jakarta Sans from Google Fonts. Backend build and test results are recorded after completion.
+================================================

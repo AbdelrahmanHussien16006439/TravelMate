@@ -80,6 +80,7 @@ describe('FlightsService', () => {
       sort: jest.fn().mockReturnThis(),
       skip: jest.fn().mockReturnThis(),
       limit: jest.fn().mockReturnThis(),
+      populate: jest.fn().mockReturnThis(),
       exec: jest.fn().mockResolvedValue([flight]),
     };
     const { service, model } = setup({
@@ -91,6 +92,10 @@ describe('FlightsService', () => {
       data: [flight], page: 1, limit: 10, total: 1, totalPages: 1,
     });
     expect(model.find).toHaveBeenCalledWith({ airlineId, status: FlightStatus.SCHEDULED });
+    expect(query.populate).toHaveBeenCalledWith([
+      { path: 'departureAirportId', select: 'iataCode name timezone' },
+      { path: 'arrivalAirportId', select: 'iataCode name timezone' },
+    ]);
   });
 
   it('locks airport changes when bookings exist and notifies confirmed passengers after time changes', async () => {

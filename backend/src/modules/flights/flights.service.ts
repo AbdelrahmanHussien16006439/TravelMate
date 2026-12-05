@@ -48,7 +48,13 @@ export class FlightsService {
     const airlineId = this.getProviderObjectId(user);
     const filter: Record<string, unknown> = { airlineId };
     if (query.status) filter.status = query.status;
-    return paginate(this.flightModel, filter, query.page, { sort: { departureTime: -1 } });
+    return paginate(this.flightModel, filter, query.page, {
+      sort: { departureTime: -1 },
+      populate: [
+        { path: 'departureAirportId', select: 'iataCode name timezone' },
+        { path: 'arrivalAirportId', select: 'iataCode name timezone' },
+      ],
+    });
   }
 
   async create(dto: CreateFlightDto, user: JwtUser): Promise<Flight> {
