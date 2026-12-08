@@ -8,7 +8,8 @@ import {
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
-import { PAGE_SIZE, toPaginated } from '../../common/utils/pagination';
+import { PAGE_SIZE, paginate, toPaginated } from '../../common/utils/pagination';
+import { escapeRegex } from '../../common/utils/escape-regex';
 import type { JwtUser } from '../../common/interfaces/jwt-user.interface';
 import { ReferenceDataService } from '../reference-data/reference-data.service';
 import { UploadsService } from '../uploads/uploads.service';
@@ -22,6 +23,7 @@ import { UpdateHotelDto } from './dto/update-hotel.dto';
 import { UpdateHotelPoliciesDto } from './dto/update-hotel-policies.dto';
 import { RoomDateRangeDto, UpdateRoomAvailabilityDto } from './dto/room-date-range.dto';
 import { UpdateRoomDto } from './dto/update-room.dto';
+import { ListHotelsQueryDto } from './dto/list-hotels-query.dto';
 import { Hotel } from './schemas/hotel.schema';
 import {
   availabilityRangesDoNotOverlap,
@@ -63,6 +65,24 @@ export class HotelsService {
       .exec();
     if (!hotel) throw new NotFoundException('Hotel not found');
     return hotel;
+  }
+
+  list(query: ListHotelsQueryDto) {
+    const filter: Record<string, unknown> = {};
+    const term = query.q?.trim();
+    if (term) {
+      const expression = new RegExp(escapeRegex(term), 'i');
+      filter.$or = [{ name: expression }, { address: expression }];
+    }
+    return paginate(this.hotelModel, filter, query.page, {
+      sort: { name: 1 },
+      populate: 'cityId countryId',
+    });
+  }
+
+  async listRooms(hotelId: string, user: JwtUser) {
+    await this.findOwnedHotel(hotelId, user);
+    return this.roomModel.find({ hotelId }).sort({ name: 1 }).exec();
   }
 
   async findHotelDetails(id: string, query: ListHotelReviewsQueryDto) {
