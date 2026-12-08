@@ -4,6 +4,7 @@ Every team member adds entries at the BOTTOM of this file for prompts that mater
 contributed to the project. Use this format:
 
 ================================================
+
 ### Member N — YYYY-MM-DD HH:MM — Requirement ID
 Date: YYYY-MM-DD
 Student: Student Name
@@ -1358,4 +1359,22 @@ Prompt:
 "Implement M2.8 Member 3 task 7: add Dynamic SSR airline moderator flight management at /moderator/airline/flights with status tabs, pagination, local departure display, and edit/cancel/bookings actions; add a flight creation form with airport selection and cabin creation; add scheduled flight editing for times and cabins; and add cancellation confirmation with { confirm: true }. Follow the exact backend bodies and rules in TEAM_PLAN.md Part A Section 7, show backend field errors, use existing UI helpers, and commit and push the work."
 How the output was used:
 Added moderator flight list, create, scheduled edit, and cancellation flows. The mine endpoint now populates airport IATA/timezone fields for the list, with a service test. Frontend lint and TypeScript pass; the production build could not fetch Plus Jakarta Sans from Google Fonts. Backend build and test results are recorded after completion.
+================================================
+================================================
+### Member 5 - 2026-12-08 - GEN-12, FLT-02
+Student: Member 5
+Tool: ChatGPT / Codex
+Related Requirements: GEN-12, FLT-02
+Prompt:
+"Implement M2.8 Member 5 task 1: add shared CountrySelect, CitySelect with countryId filtering, searchable AirportSelect returning the airport _id, and CurrencySelect in components/reference. Use the shared API client and UI kit, show loading, empty, and backend error states, and keep the components mobile friendly."
+How the output was used:
+Added the four shared reference selectors. Country, city, and currency options load all pages from their paginated lookups; airport search uses the backend's combined code, name, and city query and returns the selected airport _id. Frontend lint and production build passed.
+================================================
+
+================================================
+### Member 5 - 2026-12-08 - GEN-12, FLT-02
+Prompt:
+"Fix AirportSelect dropdown visibility and parent-provided airport IDs, and make CurrencySelect return currency codes with readable currency names. Run frontend lint and build."
+How the output was used:
+Airport search results now open only while focused and searching, close on selection, blur, and Escape, and resolve preselected airport IDs to their display labels. CurrencySelect returns the three-letter code and displays its English currency name. Frontend lint and build passed.
 ================================================
