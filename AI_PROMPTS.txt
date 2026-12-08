@@ -1392,3 +1392,10 @@ Prompt:
 How the output was used:
 Added the responsive city/country hotel search form and result card with formatted stay dates, ratings, location, pricing, availability, and a details link that preserves dates. Frontend lint and production build passed.
 ================================================
+================================================
+### Member 5 - 2026-12-08 - HTL-02, HTL-11, HTL-12, HTL-15
+Prompt:
+"Implement M2.8 Member 5 tasks 4 and 5 together: build the dynamic SSR /hotels search and /hotels/[id] details pages with backend filters, pagination, availability, hotel photos, amenities, policies and date-preserving booking links; leave a Reviews TODO for Member 6. Widen HotelSearchForm date columns. Run frontend lint and build."
+How the output was used:
+Added dynamic SSR hotel results and details pages with loading, error and empty states, filters, pagination, formatted dates, room availability and the Member 6 Reviews TODO. Widened the search form columns for date inputs. Frontend lint and production build passed.
+================================================

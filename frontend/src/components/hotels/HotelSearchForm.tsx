@@ -90,7 +90,7 @@ export function HotelSearchForm({ initialValues = {} }: { initialValues?: HotelS
       </div>
 
       <form onSubmit={submit} className="space-y-5" noValidate>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[1.6fr_1.4fr_1.4fr_0.8fr_0.8fr]">
           {locationType === "city" ? (
             <div className="lg:col-span-1"><CitySelect name="cityId" label="Destination city" value={cityId} onChange={setCityId} /></div>
           ) : (
