@@ -1378,3 +1378,10 @@ Prompt:
 How the output was used:
 Airport search results now open only while focused and searching, close on selection, blur, and Escape, and resolve preselected airport IDs to their display labels. CurrencySelect returns the three-letter code and displays its English currency name. Frontend lint and build passed.
 ================================================
+================================================
+### Member 5 - 2026-12-08 - HTL-01, HTL-03
+Prompt:
+"Implement M2.8 Member 5 task 2: add admin GET /api/hotels with validated pagination and ?q search, and hotel moderator GET /api/hotels/:id/rooms returning every own room including inactive ones. Add Swagger and unit tests, then verify builds, tests, and server startup."
+How the output was used:
+Added the admin hotel directory endpoint and ownership-checked moderator room listing, including inactive rooms. Added DTO, service and controller coverage. Backend build and all 332 tests passed; frontend lint/build passed; Nest started successfully.
+================================================
