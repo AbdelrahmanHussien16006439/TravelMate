@@ -1399,3 +1399,10 @@ Prompt:
 How the output was used:
 Added dynamic SSR hotel results and details pages with loading, error and empty states, filters, pagination, formatted dates, room availability and the Member 6 Reviews TODO. Widened the search form columns for date inputs. Frontend lint and production build passed.
 ================================================
+================================================
+### Member 5 - 2026-12-08 - HTL-01, HTL-03, HTL-04, HTL-05, HTL-06, HTL-08, HTL-09, HTL-10
+Prompt:
+"Implement M2.8 Member 5 tasks 6 and 7 together: add the admin hotel directory and create form; the hotel moderator dashboard, profile with ImageUploader, policies, room create/edit/deactivate/delete, date ranges and blocked dates, and availability calendar. Use existing endpoints and shared UI/helpers, add loading/error states, and preserve reservation pages. Also change the minimum rating filter wording to 4+ rating and replace the visible reviews TODO text with a normal placeholder message."
+How the output was used:
+Added hotel admin search/create and the hotel moderator profile, photo, policy, room, availability-range, blocked-date, and calendar workflows with backend error display and confirmations for destructive room/date actions. Updated the rating label and reviews placeholder. Frontend lint and production build passed.
+================================================

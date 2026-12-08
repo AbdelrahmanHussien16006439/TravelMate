@@ -57,7 +57,7 @@ function SearchFilters({ params }: { params: SearchParams }) {
             <label htmlFor="hotel-min-rating" className="block text-sm font-semibold">Minimum rating</label>
             <Select id="hotel-min-rating" name="minRating" defaultValue={first(params.minRating) ?? ""}>
               <option value="">Any rating</option>
-              {[5, 4, 3, 2, 1].map((rating) => <option key={rating} value={rating}>{rating}+ stars</option>)}
+              {[5, 4, 3, 2, 1].map((rating) => <option key={rating} value={rating}>{rating}+ rating</option>)}
             </Select>
           </div>
           <div className="space-y-1">
