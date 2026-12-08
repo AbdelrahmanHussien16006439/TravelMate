@@ -1370,3 +1370,11 @@ Prompt:
 How the output was used:
 Added the four shared reference selectors. Country, city, and currency options load all pages from their paginated lookups; airport search uses the backend's combined code, name, and city query and returns the selected airport _id. Frontend lint and production build passed.
 ================================================
+
+================================================
+### Member 5 - 2026-12-08 - GEN-12, FLT-02
+Prompt:
+"Fix AirportSelect dropdown visibility and parent-provided airport IDs, and make CurrencySelect return currency codes with readable currency names. Run frontend lint and build."
+How the output was used:
+Airport search results now open only while focused and searching, close on selection, blur, and Escape, and resolve preselected airport IDs to their display labels. CurrencySelect returns the three-letter code and displays its English currency name. Frontend lint and build passed.
+================================================
