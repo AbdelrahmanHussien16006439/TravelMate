@@ -1385,3 +1385,10 @@ Prompt:
 How the output was used:
 Added the admin hotel directory endpoint and ownership-checked moderator room listing, including inactive rooms. Added DTO, service and controller coverage. Backend build and all 332 tests passed; frontend lint/build passed; Nest started successfully.
 ================================================
+================================================
+### Member 5 - 2026-12-08 - HTL-11, HTL-12
+Prompt:
+"Implement M2.8 Member 5 task 3: create HotelSearchForm and HotelCard in components/hotels, use the shared CitySelect and CountrySelect, keep the hotel search URL parameters compatible with the home page and backend, and show human-readable dates."
+How the output was used:
+Added the responsive city/country hotel search form and result card with formatted stay dates, ratings, location, pricing, availability, and a details link that preserves dates. Frontend lint and production build passed.
+================================================
