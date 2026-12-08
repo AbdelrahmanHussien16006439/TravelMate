@@ -234,7 +234,8 @@ export default async function HotelDetailsPage({
           <h2 id="reviews-heading" className="mt-1 text-2xl font-extrabold">Reviews</h2>
         </div>
         <Card className="mt-4">
-          <p className="text-sm text-muted">TODO: Add Member 6&apos;s ReviewList when it is available.</p>
+          {/* TODO: Replace this placeholder with Member 6's ReviewList when it is available. */}
+          <p className="text-sm text-muted">Guest reviews will appear here.</p>
         </Card>
       </section>
     </div>

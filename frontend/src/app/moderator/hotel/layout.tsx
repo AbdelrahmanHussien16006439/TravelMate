@@ -4,9 +4,11 @@ import { DashboardShell, type SidebarLink } from "@/components/layout/Sidebar";
 
 const LINKS: SidebarLink[] = [
   { href: "/moderator/hotel", label: "Overview" },
+  { href: "/moderator/hotel/profile", label: "Hotel profile" },
+  { href: "/moderator/hotel/policies", label: "Policies" },
+  { href: "/moderator/hotel/rooms", label: "Rooms" },
+  { href: "/moderator/hotel/availability", label: "Availability calendar" },
   { href: "/moderator/hotel/reservations", label: "Reservations" }, // Member 6
-  // Member 5: e.g. { href: "/moderator/hotel/profile", label: "Hotel profile" },
-  //               { href: "/moderator/hotel/rooms", label: "Rooms" },
 ];
 
 export default async function HotelModeratorLayout({ children }: LayoutProps<"/moderator/hotel">) {
