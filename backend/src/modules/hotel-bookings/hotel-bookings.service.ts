@@ -397,6 +397,9 @@ export class HotelBookingsService {
     if (!booking) throw new NotFoundException('Hotel booking not found');
 
     const paymentDetails = await this.getPaymentDetails(booking, userId);
+    const review = booking.status === 'completed'
+      ? await this.reviewsService.findForBooking(bookingId, userId)
+      : null;
     const bookingData = booking.toObject() as unknown as Record<
       string,
       unknown
@@ -417,6 +420,7 @@ export class HotelBookingsService {
       })),
       payment: paymentDetails.payment,
       refund: paymentDetails.refund,
+      review,
     };
   }
 

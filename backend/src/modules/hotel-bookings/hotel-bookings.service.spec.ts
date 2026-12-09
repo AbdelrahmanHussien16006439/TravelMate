@@ -37,7 +37,7 @@ describe('HotelBookingsService', () => {
   };
   let notificationsService: { notify: jest.Mock };
   let usersService: { findPublicProfile: jest.Mock };
-  let reviewsService: { createForBooking: jest.Mock };
+  let reviewsService: { createForBooking: jest.Mock; findForBooking: jest.Mock };
 
   beforeEach(() => {
     bookingModel = {
@@ -82,7 +82,10 @@ describe('HotelBookingsService', () => {
     };
     notificationsService = { notify: jest.fn().mockResolvedValue(undefined) };
     usersService = { findPublicProfile: jest.fn() };
-    reviewsService = { createForBooking: jest.fn() };
+    reviewsService = {
+      createForBooking: jest.fn(),
+      findForBooking: jest.fn().mockResolvedValue(null),
+    };
     service = new HotelBookingsService(
       bookingModel as never,
       roomNightModel as never,
@@ -413,6 +416,11 @@ describe('HotelBookingsService', () => {
     };
     paymentModel.findOne.mockReturnValue(query(payment));
     refundModel.findOne.mockReturnValue(query(refund));
+    reviewsService.findForBooking.mockResolvedValue({
+      id: 'review-id',
+      rating: 5,
+      text: 'A comfortable stay.',
+    });
 
     const result = await service.getMine(
       (booking as unknown as { _id: Types.ObjectId })._id.toString(),
@@ -424,6 +432,7 @@ describe('HotelBookingsService', () => {
     );
     expect(result.payment).toMatchObject({ status: 'succeeded', amount: 300 });
     expect(result.refund).toMatchObject({ status: 'refunded', amount: 150 });
+    expect(result.review).toMatchObject({ id: 'review-id', rating: 5 });
     expect(result.hotel.name).toBe('Test Hotel');
   });
 

@@ -53,6 +53,17 @@ export class ReviewsService {
     return this.toReviewView(review);
   }
 
+  /** HTL-23: find the current user's review attached to one reservation. */
+  async findForBooking(bookingId: string, userId: string) {
+    const review = await this.reviewModel
+      .findOne({
+        hotelBookingId: new Types.ObjectId(bookingId),
+        userId: new Types.ObjectId(userId),
+      })
+      .exec();
+    return review ? this.toReviewView(review) : null;
+  }
+
   /** HTL-23: update only the logged-in review author's own review. */
   async update(reviewId: string, userId: string, dto: UpdateReviewDto) {
     if (dto.rating === undefined && dto.text === undefined) {
