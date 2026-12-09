@@ -1445,3 +1445,15 @@ backend TODO comment. Backend build and all 332 tests passed; frontend lint pass
 The standard Turbopack build was blocked by font networking and then by its CSS
 worker process permission error. The production build passed with Next.js Webpack.
 ================================================
+================================================
+### Member 6 — 2026-12-09 — GEN-01
+Prompt:
+"Fix notification booking links, use the bell SVG in the navbar, refresh the bell
+when opened, and close it on outside click or Escape. Run frontend lint, log the
+change, commit and push on the existing Batch A branch."
+How the output was used:
+Added notificationHref to route flight and hotel booking links through /my, used
+it in both notification views, restored the requested bell SVG, and made the
+unread count/list refresh each time the dropdown opens. Added outside-click and
+Escape dismissal. Frontend lint passed.
+================================================

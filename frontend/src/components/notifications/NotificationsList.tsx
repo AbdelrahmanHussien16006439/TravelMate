@@ -6,6 +6,7 @@ import { api, ApiError } from "@/lib/api/client";
 import { formatDateTime } from "@/lib/format";
 import { Button, Card, EmptyState, ErrorState, Icon } from "@/components/ui";
 import type { NotificationItem } from "./types";
+import { notificationHref } from "./notificationHref";
 
 function notificationId(notification: NotificationItem): string {
   return notification.id ?? notification._id ?? "";
@@ -61,20 +62,23 @@ export function NotificationsList({ initialItems, initialUnreadCount }: { initia
         <Button variant="secondary" disabled={busy || unreadCount === 0} onClick={() => void markAllRead()}>Mark all as read</Button>
       </div>
       <ul className="space-y-3">
-        {items.map((item) => (
-          <li key={notificationId(item)}>
-            <Card className="p-4 sm:p-5">
-              <div className="flex items-start gap-3">
-                <span className={`mt-1 rounded-xl p-2 ${item.isRead ? "bg-background text-muted" : "bg-primary-soft text-primary"}`}><Icon name={item.isRead ? "inbox" : "info"} className="h-5 w-5" /></span>
-                <div className="min-w-0 flex-1">
-                  {item.link ? <Link href={item.link} className="font-semibold hover:text-primary">{item.message}</Link> : <p className="font-semibold">{item.message}</p>}
-                  <p className="mt-1 text-sm text-muted">{formatDateTime(item.createdAt)}</p>
+        {items.map((item) => {
+          const href = notificationHref(item.link);
+          return (
+            <li key={notificationId(item)}>
+              <Card className="p-4 sm:p-5">
+                <div className="flex items-start gap-3">
+                  <span className={`mt-1 rounded-xl p-2 ${item.isRead ? "bg-background text-muted" : "bg-primary-soft text-primary"}`}><Icon name={item.isRead ? "inbox" : "info"} className="h-5 w-5" /></span>
+                  <div className="min-w-0 flex-1">
+                    {href ? <Link href={href} className="font-semibold hover:text-primary">{item.message}</Link> : <p className="font-semibold">{item.message}</p>}
+                    <p className="mt-1 text-sm text-muted">{formatDateTime(item.createdAt)}</p>
+                  </div>
+                  {!item.isRead && <Button size="sm" variant="ghost" disabled={busy} onClick={() => void markOneRead(item)}>Mark read</Button>}
                 </div>
-                {!item.isRead && <Button size="sm" variant="ghost" disabled={busy} onClick={() => void markOneRead(item)}>Mark read</Button>}
-              </div>
-            </Card>
-          </li>
-        ))}
+              </Card>
+            </li>
+          );
+        })}
       </ul>
     </div>
   );
