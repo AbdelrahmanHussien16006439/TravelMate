@@ -330,6 +330,44 @@ async function seedHotels(db: mongoose.mongo.Db) {
 }
 
 /** Past, completed stays so each hotel can show real reviews (a review needs a completed booking). */
+/** One moderator for a demo airline and one for a demo hotel, so both moderator dashboards can be shown. */
+async function seedModerators(db: mongoose.mongo.Db, hotels: Doc[]) {
+  const passwordHash = await bcrypt.hash(DEMO_PASSWORD, BCRYPT_SALT_ROUNDS);
+  const airline = await db.collection('airlines').findOne({ code: 'NW' });
+  const hotel = hotels.find((item) => item.name === 'Nile Pearl Hotel');
+  if (!airline || !hotel) throw new Error('Demo airline or hotel missing');
+  const base = {
+    passwordHash,
+    preferredCurrency: 'USD',
+    status: 'active',
+    mustChangePassword: false,
+    failedLoginAttempts: 0,
+    lockUntil: null,
+    createdAt: now,
+    updatedAt: now,
+  };
+  await db.collection('users').insertMany([
+    {
+      ...base,
+      _id: new Types.ObjectId(),
+      name: 'Nile Wings Operations',
+      email: demoEmail('nilewings'),
+      role: 'airline_moderator',
+      providerType: 'airline',
+      providerId: airline._id,
+    },
+    {
+      ...base,
+      _id: new Types.ObjectId(),
+      name: 'Nile Pearl Front Office',
+      email: demoEmail('nilepearl'),
+      role: 'hotel_moderator',
+      providerType: 'hotel',
+      providerId: hotel._id,
+    },
+  ]);
+}
+
 async function seedReviews(
   db: mongoose.mongo.Db,
   hotels: Doc[],
@@ -586,6 +624,7 @@ async function seedDemo() {
     const userByKey = await seedUsers(db);
     const flightCount = await seedAirlinesAndFlights(db);
     const { hotels, rooms } = await seedHotels(db);
+    await seedModerators(db, hotels);
     const reviewCount = await seedReviews(db, hotels, rooms, userByKey);
     const postCount = await seedPosts(db, userByKey);
     const itineraryCount = await seedItineraries(db, userByKey);
@@ -594,6 +633,7 @@ async function seedDemo() {
       [
         `Demo data added:`,
         `  ${userByKey.size} traveller accounts (password: ${DEMO_PASSWORD})`,
+        `  moderators: ${demoEmail('nilewings')} (Nile Wings), ${demoEmail('nilepearl')} (Nile Pearl Hotel)`,
         `  ${DEMO_AIRLINES.length} airlines, ${flightCount} scheduled flights (next ${FLIGHT_DAYS} days)`,
         `  ${hotels.length} hotels, ${rooms.length} rooms`,
         `  ${reviewCount} hotel reviews`,

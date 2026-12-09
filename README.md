@@ -114,7 +114,7 @@ npm run seed:demo            # adds the demo data (skips if it is already there)
 npm run seed:demo -- --reset # removes the demo data and adds it again (e.g. to move flight dates forward)
 ```
 
-It adds 6 airlines with about 5,700 scheduled flights over the next 120 days between all 8 cities, 24 hotels (3 per city) with photos, rooms, availability and guest reviews, 12 published travel stories with comments and likes, and 3 public itineraries. The demo travellers sign in as `salma@demo.travelmate.com`, `omar@…`, `emma@…`, `kenji@…`, `layla@…` or `lucas@…` with the password `TravelDemo2026`. Only data created by this script is ever removed. Photos are loaded from Unsplash (free Unsplash License).
+It adds 6 airlines with about 5,700 scheduled flights over the next 120 days between all 8 cities, 24 hotels (3 per city) with photos, rooms, availability and guest reviews, 12 published travel stories with comments and likes, and 3 public itineraries. The demo travellers sign in as `salma@demo.travelmate.com`, `omar@…`, `emma@…`, `kenji@…`, `layla@…` or `lucas@…` with the password `TravelDemo2026`. Two demo moderators use the same password: `nilewings@demo.travelmate.com` (airline moderator for Nile Wings) and `nilepearl@demo.travelmate.com` (hotel moderator for Nile Pearl Hotel, Cairo). Only data created by this script is ever removed. Photos are loaded from Unsplash (free Unsplash License).
 
 ### Run
 
