@@ -39,6 +39,10 @@ export function NotificationBell() {
   }, []);
 
   useEffect(() => {
+    void Promise.resolve().then(loadNotifications);
+  }, [loadNotifications]);
+
+  useEffect(() => {
     if (!open) return;
     const handlePointerDown = (event: PointerEvent) => {
       if (event.target instanceof Node && !rootRef.current?.contains(event.target)) setOpen(false);
