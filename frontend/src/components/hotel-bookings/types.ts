@@ -32,7 +32,8 @@ export interface HotelBookingSummary {
   createdAt: string;
 }
 
-export interface HotelBookingDetail extends HotelBookingSummary {
+export interface HotelBookingDetail extends Omit<HotelBookingSummary, "id"> {
+  _id: string;
   payment: { id: string; amount: number; currency: string; status: string; createdAt: string } | null;
   refund: { id: string; amount: number; refundPercent: number; status: string; createdAt: string } | null;
   review: BookingReview | null;

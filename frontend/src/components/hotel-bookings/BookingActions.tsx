@@ -25,7 +25,7 @@ function CancelBookingAction({ booking }: { booking: HotelBookingDetail }) {
     setLoadingPreview(true);
     setPreviewError("");
     try {
-      const result = await api.get<RefundPreview>(`/hotel-bookings/${booking.id}/refund-preview`);
+      const result = await api.get<RefundPreview>(`/hotel-bookings/${booking._id}/refund-preview`);
       setPreview(result);
       setConfirmOpen(true);
     } catch (error) {
@@ -36,7 +36,7 @@ function CancelBookingAction({ booking }: { booking: HotelBookingDetail }) {
   }
 
   async function cancelBooking() {
-    await api.post(`/hotel-bookings/${booking.id}/cancel`, { confirm: true });
+    await api.post(`/hotel-bookings/${booking._id}/cancel`, { confirm: true });
     setConfirmOpen(false);
     toast.success("Your hotel reservation has been cancelled.");
     router.refresh();
@@ -137,7 +137,7 @@ export function BookingActions({ booking }: { booking: HotelBookingDetail }) {
   return (
     <div className="space-y-8">
       {booking.status === "confirmed" && <CancelBookingAction booking={booking} />}
-      {booking.status === "completed" && <ReviewEditor bookingId={booking.id} initialReview={booking.review} />}
+      {booking.status === "completed" && <ReviewEditor bookingId={booking._id} initialReview={booking.review} />}
     </div>
   );
 }
