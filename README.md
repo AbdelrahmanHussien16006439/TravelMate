@@ -1,4 +1,4 @@
-# Travel Planning and Booking Platform
+# TravelMate — Travel Planning and Booking Platform
 
 Software Project I — Winter 2026 (German International University).
 A web platform that combines flight booking, hotel booking, itinerary planning & budgeting, and a travel blog/community.
@@ -69,8 +69,8 @@ A web platform that combines flight booking, hotel booking, itinerary planning &
 ## Setup
 
 ```bash
-git clone https://github.com/AbdelrahmanHussien16006439/swprojm1.git
-cd swprojm1
+git clone https://github.com/AbdelrahmanHussien16006439/TravelMate.git
+cd TravelMate
 git checkout develop
 cd backend
 npm install
@@ -199,7 +199,7 @@ Payments use Stripe **test mode** only; no real money is involved.
 ## Project structure
 
 ```
-swprojm1/
+TravelMate/
 ├── backend/
 │   ├── src/
 │   │   ├── main.ts               # /api prefix, Swagger, cookies, validation, error filter (Member 1)
