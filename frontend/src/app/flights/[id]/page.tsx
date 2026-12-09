@@ -199,7 +199,7 @@ export default async function FlightDetailsPage({
                       <h3 className="text-xl font-bold">{cabinLabel}</h3>
                       <p className="mt-1 text-2xl font-extrabold text-primary">{formatMoney(cabin.price)} <span className="text-sm font-medium text-muted">per passenger</span></p>
                     </div>
-                    <Badge tone={unavailable ? "gray" : "green"}>{unavailable ? "Unavailable" : `${cabin.seatsRemaining} seats left`}</Badge>
+                    <Badge tone={unavailable ? "gray" : "green"}>{unavailable ? "Unavailable" : `${cabin.seatsRemaining} seat${cabin.seatsRemaining === 1 ? "" : "s"} left`}</Badge>
                   </div>
                   <dl className="mt-5 grid grid-cols-2 gap-3 border-t border-border pt-4 text-sm">
                     <div><dt className="text-muted">Seats left</dt><dd className="mt-1 font-semibold">{cabin.seatsRemaining}</dd></div>

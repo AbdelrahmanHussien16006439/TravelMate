@@ -28,7 +28,7 @@ export function Modal({ open, title, onClose, children, footer }: ModalProps) {
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="w-full max-w-md rounded-3xl bg-surface p-6 shadow-2xl sm:p-8"
+        className="w-full max-w-md rounded-3xl bg-surface p-6 text-left font-normal whitespace-normal shadow-2xl sm:p-8"
         onClick={(e) => e.stopPropagation()}
       >
         <h2 className="text-xl font-bold">{title}</h2>

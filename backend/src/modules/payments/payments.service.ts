@@ -18,6 +18,7 @@ import { FlightBookingsService } from '../flight-bookings/flight-bookings.servic
 import { HotelBookingsService } from '../hotel-bookings/hotel-bookings.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { Payment } from './schemas/payment.schema';
+import { formatMoneyText } from '../../common/utils/money-text';
 import { Refund } from './schemas/refund.schema';
 import {
   STRIPE_THREE_DECIMAL_CURRENCIES,
@@ -197,7 +198,7 @@ export class PaymentsService {
       await this.notifyRefundSafely(
         payment.userId.toString(),
         'REFUND_CREATED',
-        `A refund of ${amount} ${this.platformCurrency} for your booking has been created.`,
+        `A refund of ${formatMoneyText(amount, this.platformCurrency)} for your booking has been started.`,
         payment.bookingType,
         payment.bookingId.toString(),
       );
@@ -206,7 +207,7 @@ export class PaymentsService {
       await this.notifyRefundSafely(
         payment.userId.toString(),
         'REFUND_REFUNDED',
-        `Your refund of ${amount} ${this.platformCurrency} has been completed.`,
+        `Your refund of ${formatMoneyText(amount, this.platformCurrency)} has been completed.`,
         payment.bookingType,
         payment.bookingId.toString(),
       );
@@ -360,8 +361,8 @@ export class PaymentsService {
               payment.userId.toString(),
               nextStatus === 'refunded' ? 'REFUND_REFUNDED' : 'REFUND_FAILED',
               nextStatus === 'refunded'
-                ? `Your refund of ${refund.amount} ${payment.currency} has been completed.`
-                : `Your refund of ${refund.amount} ${payment.currency} could not be processed.`,
+                ? `Your refund of ${formatMoneyText(refund.amount, payment.currency)} has been completed.`
+                : `Your refund of ${formatMoneyText(refund.amount, payment.currency)} could not be processed.`,
               refund.bookingType,
               refund.bookingId.toString(),
             );

@@ -199,7 +199,8 @@ export default async function FlightBookingDetailsPage({
               {booking.segments.map((segment, index) => (
                 <div key={`${segment.flightId}-${index}`} className="flex justify-between gap-3 text-sm">
                   <span className="text-muted">
-                    {segment.cabinClass.replace(/_/g, " ")} fare
+                    {booking.flights[index]?.flightNumber ? `${booking.flights[index].flightNumber} · ` : ""}
+                    <span className="capitalize">{segment.cabinClass.replace(/_/g, " ")}</span> fare
                   </span>
                   <span>{formatMoney(segment.fare)}</span>
                 </div>

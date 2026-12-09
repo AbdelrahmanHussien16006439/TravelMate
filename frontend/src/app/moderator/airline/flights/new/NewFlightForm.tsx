@@ -139,7 +139,7 @@ export function NewFlightForm() {
 
       <Card>
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <div><h2 className="text-xl font-bold">Cabin fares</h2><p className="mt-1 text-sm text-muted">Each cabin class can be added once. The backend checks prices, seat counts and baggage values.</p></div>
+          <div><h2 className="text-xl font-bold">Cabin fares</h2><p className="mt-1 text-sm text-muted">Each cabin class can be added once.</p></div>
           <Button type="button" variant="secondary" disabled={locked || cabins.length >= CABIN_CLASSES.length} onClick={addCabin}>Add cabin</Button>
         </div>
         <div className="mt-5 space-y-4">

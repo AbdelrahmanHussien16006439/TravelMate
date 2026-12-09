@@ -84,8 +84,8 @@ export default async function ModeratorFlightBookingsPage({
       <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {bookings.seatsRemainingPerCabin.map((cabin) => (
           <div key={cabin.cabinId} className="rounded-2xl border border-border bg-surface p-4">
-            <p className="font-semibold">{cabin.cabinClass.replace(/_/g, " ")}</p>
-            <p className="mt-1 text-sm text-muted">{cabin.seatsRemaining} seats remaining</p>
+            <p className="font-semibold capitalize">{cabin.cabinClass.replace(/_/g, " ")}</p>
+            <p className="mt-1 text-sm text-muted">{cabin.seatsRemaining} seat{cabin.seatsRemaining === 1 ? "" : "s"} remaining</p>
           </div>
         ))}
       </div>
@@ -112,7 +112,7 @@ export default async function ModeratorFlightBookingsPage({
               <tr key={`${booking.bookingReference ?? "booking"}-${index}`}>
                 <td className="font-mono">{booking.bookingReference ?? "—"}</td>
                 <td>{booking.passengerNames.join(", ") || "—"}</td>
-                <td>{booking.cabin?.replace(/_/g, " ") ?? "—"}</td>
+                <td className="capitalize">{booking.cabin?.replace(/_/g, " ") ?? "—"}</td>
                 <td>{booking.seats}</td>
                 <td><StatusBadge status={booking.status} /></td>
               </tr>

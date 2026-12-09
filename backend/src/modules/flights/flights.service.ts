@@ -49,7 +49,7 @@ export class FlightsService {
     const filter: Record<string, unknown> = { airlineId };
     if (query.status) filter.status = query.status;
     return paginate(this.flightModel, filter, query.page, {
-      sort: { departureTime: -1 },
+      sort: { departureTime: 1 }, // next departures first
       populate: [
         { path: 'departureAirportId', select: 'iataCode name timezone' },
         { path: 'arrivalAirportId', select: 'iataCode name timezone' },

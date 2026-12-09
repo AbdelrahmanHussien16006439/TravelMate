@@ -27,6 +27,7 @@ import { CreateHotelBookingDto } from './dto/create-hotel-booking.dto';
 import { HotelModeratorReservationsQueryDto } from './dto/hotel-moderator-reservations-query.dto';
 import { MyHotelBookingsQueryDto } from './dto/my-hotel-bookings-query.dto';
 import { HOTEL_BOOKING_HOLD_MINUTES } from './hotel-bookings.constants';
+import { formatDateText, formatMoneyText } from '../../common/utils/money-text';
 import { HotelBooking } from './schemas/hotel-booking.schema';
 import { RoomNight } from './schemas/room-night.schema';
 
@@ -536,7 +537,7 @@ export class HotelBookingsService {
       await this.notificationsService.notify(
         userId,
         'REFUND_CREATED',
-        `A refund of ${refundPreview.refundAmount} ${this.paymentsService.getPlatformCurrency()} for hotel reservation ${cancelled.bookingReference ?? cancelled._id.toString()} is ${refund.status}.`,
+        `A refund of ${formatMoneyText(refundPreview.refundAmount, this.paymentsService.getPlatformCurrency())} for hotel reservation ${cancelled.bookingReference ?? cancelled._id.toString()} has been started.`,
         `/hotel-bookings/${cancelled._id.toString()}`,
       );
     }
@@ -607,7 +608,7 @@ export class HotelBookingsService {
     await this.notificationsService.notify(
       confirmed.userId.toString(),
       'BOOKING_CONFIRMED',
-      `Your hotel reservation ${reference} at ${hotel.name} is confirmed for ${this.toDateLabel(confirmed.checkIn)} to ${this.toDateLabel(confirmed.checkOut)}.`,
+      `Your hotel reservation ${reference} at ${hotel.name} is confirmed for ${formatDateText(confirmed.checkIn)} to ${formatDateText(confirmed.checkOut)}.`,
       `/hotel-bookings/${confirmed._id.toString()}`,
     );
   }

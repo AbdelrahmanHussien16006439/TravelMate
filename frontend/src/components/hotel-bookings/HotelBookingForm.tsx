@@ -309,7 +309,7 @@ export function HotelBookingForm({ hotelId, checkIn, checkOut, nights, available
           <Button type="submit" variant="accent" loading={submitting}>{submitting ? "Holding rooms..." : "Hold rooms"}</Button>
         </div>
       </Card>
-      <p className="text-xs text-muted">Room prices are checked again when you request the hold. The backend is the final authority on availability and occupancy.</p>
+      <p className="text-xs text-muted">Prices and availability are confirmed when you hold your rooms.</p>
     </form>
   );
 }

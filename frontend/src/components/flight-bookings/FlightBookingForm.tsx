@@ -455,7 +455,7 @@ export function FlightBookingForm() {
                 <p className="font-semibold">{flight.airline.name} · {flight.flightNumber}</p>
                 <p className="mt-1 text-muted">{flight.departureAirport.iataCode} to {flight.arrivalAirport.iataCode}</p>
                 <p className="text-muted">{formatDateTime(flight.departureTimeUtc, flight.departureAirport.timezone)}</p>
-                <p className="text-muted">
+                <p className="text-muted first-letter:uppercase">
                   {cabin?.cabinClass.replace(/_/g, " ")}
                   {" · "}
                   {freeBags} included bag{freeBags === 1 ? "" : "s"}

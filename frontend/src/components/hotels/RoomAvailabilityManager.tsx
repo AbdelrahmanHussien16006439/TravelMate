@@ -111,7 +111,7 @@ export function RoomAvailabilityManager({ hotelId, room }: { hotelId: string; ro
         open={Boolean(confirmRange)}
         danger
         title="Remove date range?"
-        message="Removing bookable or blocked dates can affect this room's availability. The backend will reject changes that overlap an active reservation."
+        message="Removing bookable or blocked dates can affect this room's availability. Dates that already have an active reservation cannot be removed."
         confirmLabel="Remove range"
         onConfirm={removeRange}
         onCancel={() => setConfirmRange(null)}

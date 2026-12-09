@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Badge, Button, ButtonLink, EmptyState, PageHeader, Pagination, StatusBadge, Table, Tabs } from "@/components/ui";
+import { Button, ButtonLink, EmptyState, PageHeader, Pagination, StatusBadge, Table, Tabs } from "@/components/ui";
 import { serverApi } from "@/lib/api/server";
 import type { Paginated } from "@/types/api";
 import { formatDateTime } from "@/lib/format";
@@ -83,7 +83,6 @@ export default async function AirlineFlightsPage({ searchParams }: { searchParam
       )}
 
       <Pagination page={result.page} totalPages={result.totalPages} basePath={BASE_PATH} searchParams={params} />
-      {result.total > 0 && <p className="text-xs text-muted"><Badge tone="gray">Page size 10</Badge></p>}
     </div>
   );
 }
