@@ -1406,3 +1406,12 @@ Prompt:
 How the output was used:
 Added hotel admin search/create and the hotel moderator profile, photo, policy, room, availability-range, blocked-date, and calendar workflows with backend error display and confirmations for destructive room/date actions. Updated the rating label and reviews placeholder. Frontend lint and production build passed.
 ================================================
+### Member 7 - 2026-12-09 - ITN-01, ITN-03, ITN-05, ITN-07, ITN-08, ITN-09, ITN-10, ITN-12, ITN-20
+Student: Member 7
+Tool: ChatGPT / Codex
+Related Requirements: ITN-01, ITN-03, ITN-05, ITN-07, ITN-08, ITN-09, ITN-10, ITN-12, ITN-20
+Prompt:
+"Implement Member 7 Batch A tasks 1-3: the private itinerary list/create/delete, the dynamic SSR itinerary editor for details, visibility, days, reorder and city groups, and activity create/edit/delete with time, cost, currency and ImageUploader support. Use shared helpers and reference controls, show backend field errors, confirmations and loading/empty/error states, keep 375px responsiveness, and stay in the Member 7 folders plus this prompt log. Run frontend build and lint, then commit and push on feature/FE-ITN-01-itinerary-editor."
+How the output was used:
+"Added the itinerary list and create form, SSR editor with itinerary/day editing and public visibility, sequential day reorder/delete, city-group display, and activity forms with shared currency and image upload controls. Lint passed. Production build could not load the installed Next SWC binary; direct TypeScript checking found unrelated missing PageProps/LayoutProps names in existing Member 1 files."
+================================================
