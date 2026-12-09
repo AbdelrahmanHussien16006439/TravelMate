@@ -1558,3 +1558,14 @@ Prompt:
 How the output was used:
 "Removed the unsupported payment timestamp, guarded optional or invalid booking, flight and passenger dates, aligned the detail types with the payments helper response, and added clear policy labels with a camelCase fallback."
 ================================================
+================================================
+### Member 1 — 2026-12-09 22:00 — Integration, GEN-02, GEN-07, ACC-13
+Date: 2026-12-09
+Student: Abdelrahman Hussien (Member 1, team leader)
+Tool: Claude (Claude Code)
+Related Requirements: Milestone 2 integration, GEN-02, GEN-07, ACC-13, ITN budget summary, BLOG
+Prompt:
+"Seed legitimate-looking demo data (hotels, flights, stories with pictures) so every search returns results, add the team roster to the README, and do the integration items on feature/M1-integration. Then, before we push, test every single page and flow for every role end to end, check that everything is correct, and fix what is wrong."
+How the output was used:
+Added the demo seed (npm run seed:demo) with 6 airlines, about 5,700 flights, 24 hotels with photos and reviews, 12 stories, 3 public itineraries and two demo moderators, plus the README team and demo-data sections. Integrated guest reviews on the hotel page, round-trip flight booking, the home search city id and the profile currency select. The manual test pass covered hotel and round-trip flight booking with Stripe test cards (including a declined card), e-tickets, cancellations and refunds, the blog, itineraries, admin and both moderator roles. Fixes kept from it: provider and moderator pickers instead of pasted IDs, a readable audit log, linked report targets, live itinerary budget totals, an Edit post link for authors, formatted notification amounts and dates, and wording/plural fixes. I reviewed each change; backend tests (335), lint and both builds passed. All [TEST-M1] test data was deleted afterwards.
+================================================
