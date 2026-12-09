@@ -225,14 +225,22 @@ export function FlightBookingForm() {
     return age !== null && age >= 12;
   }).length;
   const passengerError = adultCount < 1
-    ? "At least one adult passenger is required."
+    ? passengerData.every((passenger) => passenger.dateOfBirth.length > 0)
+      ? "At least one adult passenger is required."
+      : undefined
     : infantCount > adultCount
       ? "There cannot be more infants than adults."
       : undefined;
   const passengerFieldIssues = passengerData.map((passenger) => {
     const age = ageOnDate(passenger.dateOfBirth, departureDate);
     return {
-      dateOfBirth: age !== null && age < 0 ? "Date of birth must be on or before the outbound departure." : undefined,
+      fullName: passenger.fullName.trim() ? undefined : "Full name is required.",
+      dateOfBirth: !passenger.dateOfBirth
+        ? "Date of birth is required."
+        : age !== null && age < 0
+          ? "Date of birth must be on or before the outbound departure."
+          : undefined,
+      documentNumber: passenger.documentNumber.trim() ? undefined : "Passport or ID number is required.",
       extraBags: passenger.extraBags > maxBags ? `No more than ${maxBags} extra bags are allowed per passenger.` : undefined,
       extraBagsWeightKg: passenger.extraBags > 0 && passenger.extraBagsWeightKg > maxBagWeightKg
         ? `Each bag must weigh no more than ${maxBagWeightKg} kg.`
@@ -241,14 +249,15 @@ export function FlightBookingForm() {
           : undefined,
     };
   });
-  const hasPassengerFieldIssues = passengerFieldIssues.some((issues) => issues.dateOfBirth || issues.extraBags || issues.extraBagsWeightKg);
+  const hasPassengerFieldIssues = passengerFieldIssues.some((issues) => {
+    return issues.fullName || issues.dateOfBirth || issues.documentNumber || issues.extraBags || issues.extraBagsWeightKg;
+  });
 
   async function previewBooking(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
     setShowValidation(true);
     if (passengerError || hasPassengerFieldIssues) {
-      setError(new Error(passengerError ?? "Correct the passenger details marked below."));
       return;
     }
     setReviewing(true);
@@ -337,11 +346,6 @@ export function FlightBookingForm() {
             {passengerError}
           </p>
         )}
-        {showValidation && hasPassengerFieldIssues && (
-          <p role="alert" className="rounded-2xl border border-danger/20 bg-danger-soft px-4 py-3 text-sm font-medium text-danger">
-            Correct the passenger details marked below.
-          </p>
-        )}
         <Card className="space-y-5">
           <div>
             <p className="text-xs font-bold uppercase tracking-wider text-accent">Passenger details</p>
@@ -360,7 +364,7 @@ export function FlightBookingForm() {
                 label="Full name"
                 htmlFor={`passenger-${index}-name`}
                 required
-                error={passengerFieldError(error, index, "fullName")}
+                error={showValidation ? passengerFieldIssues[index].fullName ?? passengerFieldError(error, index, "fullName") : undefined}
               >
                 <Input
                   id={`passenger-${index}-name`}
@@ -389,7 +393,7 @@ export function FlightBookingForm() {
                 label="Passport or ID number"
                 htmlFor={`passenger-${index}-document`}
                 required
-                error={passengerFieldError(error, index, "documentNumber")}
+                error={showValidation ? passengerFieldIssues[index].documentNumber ?? passengerFieldError(error, index, "documentNumber") : undefined}
               >
                 <Input
                   id={`passenger-${index}-document`}

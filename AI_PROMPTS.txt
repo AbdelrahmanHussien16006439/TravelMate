@@ -1508,3 +1508,13 @@ Prompt:
 How the output was used:
 "Fixed the frontend TypeScript build, payment retry and duplicate payment creation, segment fare totals, field errors, loading states, page metadata and booking wording. Lint, production build and payment service tests passed. Full card testing remains pending because the configured MongoDB connection reset during the local run."
 ================================================
+================================================
+### Member 4 - 2026-12-09 - FLT-25, PAY-03, FLT-23, FLT-26, FLT-29
+Student: Member 4
+Tool: ChatGPT / Codex
+Related Requirements: FLT-25, PAY-03, FLT-23, FLT-26, FLT-29
+Prompt:
+"Implement Member 4 Batch B on feature/FE-PAY-02-my-flight-bookings: add the upcoming/past/cancelled flight booking list and booking details with passenger, segment, payment, refund, refund preview, cancellation confirmation and e-ticket download; build the airline moderator flight booking list with filters and CSV export; fix e-ticket airport codes to use IATA codes. Also show required passenger field messages after empty submission and show the adult message only when no adult is present. Use the shared UI/API and Next.js 16 conventions, run frontend lint/build and backend build/tests, commit and push after pulling develop."
+How the output was used:
+"Implemented the flight booking list/details and moderator booking filters/export, changed e-ticket PDF routes to IATA codes, and fixed empty passenger form messages. Frontend lint/build and backend build/service tests passed."
+================================================
