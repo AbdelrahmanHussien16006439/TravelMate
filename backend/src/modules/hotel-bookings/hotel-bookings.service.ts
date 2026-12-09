@@ -541,7 +541,7 @@ export class HotelBookingsService {
   }
 
   /**
-   * Called after Stripe webhook verification. TODO (Member 4): dispatch hotel
+   * Called after Stripe webhook verification to dispatch hotel
    * payments here; PaymentsService currently implements flight dispatch only.
    */
   async onPaymentSucceeded(bookingId: string): Promise<void> {

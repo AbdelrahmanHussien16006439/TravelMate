@@ -1421,6 +1421,41 @@ Prompt:
 How the output was used:
 "Set the form buttons to submit, added noValidate to ActivityForm, extracted the new image from the returned itinerary, added title metadata, and reformatted ItineraryEditor. Frontend lint passed."
 ================================================
+================================================
+### Member 6 — 2026-12-09 14:34 Africa/Cairo — GEN-01, HTL-24
+Date: 2026-12-09
+Student: Member 6
+Tool: ChatGPT / Codex
+Related Requirement: GEN-01, HTL-24
+Prompt:
+"Implement Batch A tasks 1, 2 and 7 from Member 6 M2.8: NotificationBell with
+unread count, latest notifications and mark-read; shared ReviewList with average,
+count, newest-first pagination; and the dynamic SSR /notifications page with
+single/all read actions. Remove the outdated Member 4 TODO in
+hotel-bookings.service.ts. Respect the owned folders, shared API and UI helpers,
+readable dates, Next.js 16 conventions, and mobile layouts. Run frontend lint and
+build plus backend build and tests, add this log entry, commit and push the
+feature branch, then stop after Batch A."
+How the output was used:
+Implemented the notification bell and page with unread/read state, backend error
+messages, paginated server-rendered listing, responsive empty/loading/error states,
+and readable timestamps. Added the reusable public hotel ReviewList with aggregate
+rating, newest-first reviews, empty/error states, and pagination. Removed the old
+backend TODO comment. Backend build and all 332 tests passed; frontend lint passed.
+The standard Turbopack build was blocked by font networking and then by its CSS
+worker process permission error. The production build passed with Next.js Webpack.
+================================================
+================================================
+### Member 6 — 2026-12-09 — GEN-01
+Prompt:
+"Fix notification booking links, use the bell SVG in the navbar, refresh the bell
+when opened, and close it on outside click or Escape. Run frontend lint, log the
+change, commit and push on the existing Batch A branch."
+How the output was used:
+Added notificationHref to route flight and hotel booking links through /my, used
+it in both notification views, restored the requested bell SVG, and made the
+unread count/list refresh each time the dropdown opens. Added outside-click and
+Escape dismissal. Frontend lint passed.
 ### Member 7 - 2026-12-09 - ITN-14, ITN-16, ITN-18, ITN-20, ITN-21, ITN-25, ITN-26
 Prompt:
 "Implement Member 7 Batch B: add itinerary budget entry and transport cost management with converted summaries; add city-group hotel and first-city flight planning using HotelCard and FlightCard; build public Explore search and ISR detail with clone and report login handling. Use shared selectors/helpers, show field errors, keep forms responsive/readable, add loading/empty/error states, run lint, commit and push."
