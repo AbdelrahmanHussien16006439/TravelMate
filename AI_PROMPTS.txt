@@ -1490,6 +1490,27 @@ review so the page can reliably edit or delete it. Frontend lint and the Webpack
 production build passed; the default Turbopack build hit its CSS worker permission
 error. Backend build passed.
 ================================================
+================================================
+### Member 6 — 2026-12-09 15:55 Africa/Cairo — HTL-16, HTL-18
+Date: 2026-12-09
+Student: Member 6
+Tool: ChatGPT / Codex
+Related Requirements: HTL-16, HTL-18
+Prompt:
+"Build Member 6 Task 3 at /book/hotel on feature/FE-HTL-16-book-hotel. Load the
+hotel, dates, available and selected rooms; collect adults and child ages by room;
+show a formatted total; POST the hold with a button-only loading state and the
+specified 409 message; show a countdown from holdExpiresAt; add the reference
+success route. Protect it with login redirect, use noValidate and submit button
+semantics, show field errors, and leave the exact Member 4 payment integration TODO
+without copying her components. Push when complete."
+How the output was used:
+Added the responsive SSR booking route and client room/guest form, room hold request,
+409 availability feedback, expiry countdown, route loading/error states, and the
+booking reference confirmation route. The current hotel details link passes hotel
+and dates only, so the booking form also lets the user select available rooms while
+accepting room ID query parameters when supplied. Frontend lint and Webpack build
+passed; the default Turbopack build hit its CSS worker permission error.
 ### Member 4 - 2026-12-09 - PAY-01, PAY-02, FLT-12, FLT-19, FLT-21, FLT-22
 Student: Member 4
 Tool: ChatGPT / Codex
@@ -1517,4 +1538,13 @@ Prompt:
 "Implement Member 4 Batch B on feature/FE-PAY-02-my-flight-bookings: add the upcoming/past/cancelled flight booking list and booking details with passenger, segment, payment, refund, refund preview, cancellation confirmation and e-ticket download; build the airline moderator flight booking list with filters and CSV export; fix e-ticket airport codes to use IATA codes. Also show required passenger field messages after empty submission and show the adult message only when no adult is present. Use the shared UI/API and Next.js 16 conventions, run frontend lint/build and backend build/tests, commit and push after pulling develop."
 How the output was used:
 "Implemented the flight booking list/details and moderator booking filters/export, changed e-ticket PDF routes to IATA codes, and fixed empty passenger form messages. Frontend lint/build and backend build/service tests passed."
+
+### Member 6 - 2026-12-09 - HTL-16, HTL-18, PAY-01
+Student: Member 6
+Tool: ChatGPT / Codex
+Related Requirements: HTL-16, HTL-18, PAY-01
+Prompt:
+"Complete the hotel booking payment step on feature/FE-HTL-16-book-hotel using Member 4's shared hold countdown, policy acceptance and Stripe checkout. Confirm the actual POST /hotel-bookings identifier, handle expired holds, preserve the summary, route paid bookings to the hotel success page, run frontend lint/build, and push the finished changes."
+How the output was used:
+"Replaced the local hotel hold timer and payment placeholder with HoldCountdown, PolicyAcceptance and StripeCheckout. Used the backend response's id for policy and payment requests, hid payment after hold expiry, and routed successful payment confirmation to the booking success page."
 ================================================
