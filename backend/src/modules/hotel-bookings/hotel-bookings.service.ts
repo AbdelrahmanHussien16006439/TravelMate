@@ -397,6 +397,9 @@ export class HotelBookingsService {
     if (!booking) throw new NotFoundException('Hotel booking not found');
 
     const paymentDetails = await this.getPaymentDetails(booking, userId);
+    const review = booking.status === 'completed'
+      ? await this.reviewsService.findForBooking(bookingId, userId)
+      : null;
     const bookingData = booking.toObject() as unknown as Record<
       string,
       unknown
@@ -417,6 +420,7 @@ export class HotelBookingsService {
       })),
       payment: paymentDetails.payment,
       refund: paymentDetails.refund,
+      review,
     };
   }
 
@@ -541,7 +545,7 @@ export class HotelBookingsService {
   }
 
   /**
-   * Called after Stripe webhook verification. TODO (Member 4): dispatch hotel
+   * Called after Stripe webhook verification to dispatch hotel
    * payments here; PaymentsService currently implements flight dispatch only.
    */
   async onPaymentSucceeded(bookingId: string): Promise<void> {
