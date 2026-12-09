@@ -145,7 +145,7 @@ export function TravelPlanner({ itinerary }: { itinerary: Itinerary }) {
                 >
                   {itinerary.cityGroups.map((group, index) => (
                     <option key={`${group.fromDay}-${index}`} value={index}>
-                      {cityName(group.cityId)} · Days {group.fromDay}–{group.toDay}
+                      {cityName(group.cityId)} · {group.fromDay === group.toDay ? `Day ${group.fromDay}` : `Days ${group.fromDay}–${group.toDay}`}
                     </option>
                   ))}
                 </Select>

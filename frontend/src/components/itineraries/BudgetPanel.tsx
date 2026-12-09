@@ -123,7 +123,8 @@ export function BudgetPanel({
     return () => {
       active = false;
     };
-  }, [itinerary._id, currency, summaryRetry]);
+    // Reload whenever the itinerary changes (activities, budget entries, transport costs).
+  }, [itinerary, currency, summaryRetry]);
 
   async function saveBudget(dayId: string, body: BudgetEntryPayload, entryId?: string) {
     const updated = entryId
@@ -267,7 +268,7 @@ export function BudgetPanel({
                       >
                         <span>
                           {typeof group.cityId === "string" ? group.cityId : group.cityId.name ?? "City"}
-                          {" · "}Days {group.fromDay}–{group.toDay}
+                          {" · "}{group.fromDay === group.toDay ? `Day ${group.fromDay}` : `Days ${group.fromDay}–${group.toDay}`}
                         </span>
                         <span className="font-semibold">
                           {formatMoney(group.budgetSubtotal, summary.currency)}

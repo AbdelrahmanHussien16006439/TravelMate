@@ -39,7 +39,7 @@ function useLookup(path: string, query?: Record<string, string>) {
 }
 
 function NativeLookup({
-  props, path, query, placeholder, labelOf, optionValue,
+  props, path, query, placeholder, labelOf, optionValue, filter,
 }: {
   props: ReferenceSelectProps;
   path: string;
@@ -47,10 +47,14 @@ function NativeLookup({
   placeholder: string;
   labelOf: (option: ReferenceOption) => string;
   optionValue?: (option: ReferenceOption) => string;
+  /** Shows only the options this returns true for. */
+  filter?: (option: ReferenceOption) => boolean;
 }) {
   const id = useId();
   const getValue = optionValue ?? ((option: ReferenceOption): string => option._id);
-  const { options, loading, error, retry } = useLookup(path, query);
+  const lookup = useLookup(path, query);
+  const { loading, error, retry } = lookup;
+  const options = filter ? lookup.options.filter(filter) : lookup.options;
   return (
     <FormField label={props.label} htmlFor={id} error={props.error}>
       {error ? (
@@ -77,9 +81,17 @@ export function CountrySelect(props: ReferenceSelectProps) {
   return <NativeLookup props={props} path="/countries" placeholder="Choose a country" labelOf={(item) => item.name} />;
 }
 
-export function CitySelect(props: ReferenceSelectProps & { countryId?: string }) {
+/** countryIds: only list cities in these countries (e.g. the countries of an itinerary). */
+export function CitySelect(props: ReferenceSelectProps & { countryId?: string; countryIds?: string[] }) {
   const query = props.countryId ? { countryId: props.countryId } : undefined;
-  return <NativeLookup props={props} path="/cities" query={query} placeholder="Choose a city" labelOf={(item) => item.name} />;
+  const allowed = props.countryIds?.filter(Boolean) ?? [];
+  const filter = allowed.length
+    ? (item: ReferenceOption) => {
+        const country = typeof item.countryId === "object" ? item.countryId._id : item.countryId;
+        return !country || allowed.includes(country);
+      }
+    : undefined;
+  return <NativeLookup props={props} path="/cities" query={query} placeholder="Choose a city" labelOf={(item) => item.name} filter={filter} />;
 }
 
 export function CurrencySelect(props: ReferenceSelectProps) {

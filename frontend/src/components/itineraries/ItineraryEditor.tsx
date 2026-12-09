@@ -306,6 +306,7 @@ export function ItineraryEditor({ initialItinerary }: { initialItinerary: Itiner
             label="City"
             value={dayCity}
             onChange={setDayCity}
+            countryIds={countryIds}
             error={fieldError(dayError, "cityId")}
           />
           <FormField
@@ -375,7 +376,7 @@ export function ItineraryEditor({ initialItinerary }: { initialItinerary: Itiner
                     </Button>
                   </div>
                 </div>
-                <DayFields day={day} onSave={saveDay} />
+                <DayFields day={day} countryIds={countryIds} onSave={saveDay} />
                 <div className="mt-4 space-y-3">
                   {day.activities.map((activity) => (
                     <ActivityCard
@@ -425,7 +426,7 @@ export function ItineraryEditor({ initialItinerary }: { initialItinerary: Itiner
                     {typeof group.cityId === "string" ? group.cityId : group.cityId.name}
                   </p>
                   <p className="text-sm text-muted">
-                    Days {group.fromDay}–{group.toDay} · {group.dayCount}{" "}
+                    {group.fromDay === group.toDay ? `Day ${group.fromDay}` : `Days ${group.fromDay}–${group.toDay}`} · {group.dayCount}{" "}
                     {group.dayCount === 1 ? "day" : "days"}
                   </p>
                 </div>
@@ -458,9 +459,11 @@ export function ItineraryEditor({ initialItinerary }: { initialItinerary: Itiner
 
 function DayFields({
   day,
+  countryIds,
   onSave,
 }: {
   day: Itinerary["days"][number];
+  countryIds: string[];
   onSave: (dayId: string, cityId: string, notes: string) => Promise<void>;
 }) {
   const initialCityId = typeof day.cityId === "string" ? day.cityId : day.cityId._id;
@@ -496,6 +499,7 @@ function DayFields({
         label="City"
         value={cityId}
         onChange={setCityId}
+        countryIds={countryIds}
         error={fieldError(error, "cityId")}
       />
       <FormField
