@@ -10,6 +10,34 @@ A web platform that combines flight booking, hotel booking, itinerary planning &
 - Official project description: [`docs/proj_description.md`](docs/proj_description.md)
 - Official requirements: [`docs/requirements/`](docs/requirements/)
 
+## Team
+
+**Team leader: Abdelrahman Ihab (Member 1).** Seven members; each one owns a part of the platform end to end. Members 2 and 3 swapped roles between the milestones.
+
+### Milestone 1 — backend (NestJS + MongoDB + Swagger)
+
+| # | Member | Role | What they built |
+| - | ------ | ---- | --------------- |
+| 1 | **Abdelrahman Ihab** (team leader) | Platform, auth and administration | Project setup and architecture, team plan and conventions; registration, login with account lockout, JWT cookies and server-side sessions, password change/reset; role guards used by every module; user profiles; admin accounts (moderators, suspension) and the audit log; admin seed; reviewed and merged every pull request |
+| 2 | Lojine Ehab | Blog, community and moderation | Posts (drafts, publishing, tags, images), comments and likes, keyword/tag search, author pages; content reports and admin moderation (hide, delete, provider deactivation); image uploads; exchange-rate service |
+| 3 | Meral Safwan | Flights | Airlines, baggage and cancellation policies; flights with cabins and seat counts; flight search with time zones, filters and sorting |
+| 4 | Mariam El gameel | Flight bookings and payments | Flight booking with seat holds, passengers and extra bags; policy acceptance; Stripe payments, webhooks and refunds; cancellations; e-ticket PDF and passenger export |
+| 5 | Shaza Mohamed | Hotels and reference data | Countries, cities, airports and currencies; hotels, rooms, availability ranges and blocked dates; hotel search with filters and sorting |
+| 6 | Aysel Allam | Hotel bookings, reviews and notifications | Hotel booking with room-night holds, cancellations and refunds; reviews for completed stays; in-app notifications; admin bookings overview |
+| 7 | Nour Galal | Itineraries and budgets | Itineraries with days, activities and city groups; budget entries and transport costs; budget summary in any currency; public itineraries and cloning |
+
+### Milestone 2 — frontend (Next.js) and integration
+
+| # | Member | Role | What they built |
+| - | ------ | ---- | --------------- |
+| 1 | **Abdelrahman Ihab** (team leader) | Frontend platform, auth, admin and integration | Next.js skeleton, design system and shared UI kit, API client and route protection; home page with hotel and flight search; login, register, change password, profile; admin dashboard, accounts and moderator creation; navbar and layout; demo data seed; tested and merged every member's work, end-to-end testing and final integration |
+| 2 | Meral Safwan | Blog, community and admin moderation | Image uploader and report button (shared); blog list and search, tag and author pages, post page with likes and comments, post editor and "my posts"; admin reports, content moderation, audit logs and provider management |
+| 3 | Lojine Ehab | Flights and airline moderator | Flight search form and results (one-way and round trip, filters, sort), flight details; admin airlines; airline moderator dashboard, airline profile, baggage and cancellation policies, flight management |
+| 4 | Mariam El gameel | Flight booking and payments | Shared Stripe checkout, policy acceptance and hold countdown; flight booking flow (passengers, hold, payment, success); my flight bookings with e-ticket, refunds and cancellation; moderator bookings view with CSV export |
+| 5 | Shaza Mohamed | Hotels, reference data and hotel moderator | Shared country, city, airport and currency pickers; hotel search and hotel details; admin hotels; hotel moderator dashboard, hotel profile and photos, policies, rooms and availability calendar |
+| 6 | Aysel Allam | Hotel booking, reviews and notifications | Notification bell and notifications page; review list; hotel booking flow; my hotel bookings with cancellation, refunds and reviews; moderator reservations; admin bookings |
+| 7 | Nour Galal | Itineraries | My itineraries, itinerary editor (days, activities, images, reordering), budget panel with currency conversion; explore public itineraries and cloning |
+
 ## Actors
 
 | Actor | Role value | Summary |
@@ -77,6 +105,17 @@ Admins cannot register; they are created by a seed script. **The team leader run
 npm run seed:admin    # uses ADMIN_NAME / ADMIN_EMAIL / ADMIN_PASSWORD, safe to re-run
 ```
 
+### Demo data
+
+To fill the platform with realistic (fictional) content so every search returns results, run once after `seed:reference`:
+
+```bash
+npm run seed:demo            # adds the demo data (skips if it is already there)
+npm run seed:demo -- --reset # removes the demo data and adds it again (e.g. to move flight dates forward)
+```
+
+It adds 6 airlines with about 5,700 scheduled flights over the next 120 days between all 8 cities, 24 hotels (3 per city) with photos, rooms, availability and guest reviews, 12 published travel stories with comments and likes, and 3 public itineraries. The demo travellers sign in as `salma@demo.travelmate.com`, `omar@…`, `emma@…`, `kenji@…`, `layla@…` or `lucas@…` with the password `TravelDemo2026`. Only data created by this script is ever removed. Photos are loaded from Unsplash (free Unsplash License).
+
 ### Run
 
 ```bash
@@ -142,6 +181,7 @@ Payments use Stripe **test mode** only; no real money is involved.
 | `npm run format`     | Prettier                             |
 | `npm run seed:admin` | Seed the administrator (ACC-18)      |
 | `npm run seed:reference` | Seed countries, cities, airports, currencies and attractions from `docs/requirements/reference-data/` (team leader runs it once on the shared database) |
+| `npm run seed:demo` | Add demo airlines, flights, hotels, stories and itineraries (`-- --reset` to recreate) |
 
 ## Common problems
 
