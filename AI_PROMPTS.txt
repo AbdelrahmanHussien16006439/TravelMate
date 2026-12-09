@@ -1421,3 +1421,27 @@ Prompt:
 How the output was used:
 "Set the form buttons to submit, added noValidate to ActivityForm, extracted the new image from the returned itinerary, added title metadata, and reformatted ItineraryEditor. Frontend lint passed."
 ================================================
+================================================
+### Member 6 — 2026-12-09 14:34 Africa/Cairo — GEN-01, HTL-24
+Date: 2026-12-09
+Student: Member 6
+Tool: ChatGPT / Codex
+Related Requirement: GEN-01, HTL-24
+Prompt:
+"Implement Batch A tasks 1, 2 and 7 from Member 6 M2.8: NotificationBell with
+unread count, latest notifications and mark-read; shared ReviewList with average,
+count, newest-first pagination; and the dynamic SSR /notifications page with
+single/all read actions. Remove the outdated Member 4 TODO in
+hotel-bookings.service.ts. Respect the owned folders, shared API and UI helpers,
+readable dates, Next.js 16 conventions, and mobile layouts. Run frontend lint and
+build plus backend build and tests, add this log entry, commit and push the
+feature branch, then stop after Batch A."
+How the output was used:
+Implemented the notification bell and page with unread/read state, backend error
+messages, paginated server-rendered listing, responsive empty/loading/error states,
+and readable timestamps. Added the reusable public hotel ReviewList with aggregate
+rating, newest-first reviews, empty/error states, and pagination. Removed the old
+backend TODO comment. Backend build and all 332 tests passed; frontend lint passed.
+The standard Turbopack build was blocked by font networking and then by its CSS
+worker process permission error. The production build passed with Next.js Webpack.
+================================================
