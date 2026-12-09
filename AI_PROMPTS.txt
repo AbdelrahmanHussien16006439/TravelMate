@@ -1468,3 +1468,25 @@ Prompt:
 How the output was used:
 "Added paginated city lookup for the transport labels, date-only hotel parameters, noValidate to all Batch B forms, dated trip-day options, and singular result counts. Frontend lint passed."
 ================================================
+================================================
+### Member 6 — 2026-12-09 15:07 Africa/Cairo — HTL-20, HTL-21, HTL-22, HTL-23, ACC-17
+Date: 2026-12-09
+Student: Member 6
+Tool: ChatGPT / Codex
+Related Requirements: HTL-20, HTL-21, HTL-22, HTL-23, ACC-17
+Prompt:
+"Implement Member 6 Batch B tasks 4-6: my hotel bookings list and details with
+payment/refund status, refund preview and confirmed cancellation, completed-stay
+review create/edit/delete; hotel moderator reservations filtered for the linked
+provider; and the admin's read-only combined bookings list with filters. Use the
+shared UI, serverApi, formats and Next.js 16 conventions, include route loading and
+error states, keep the pages responsive, run lint and build, then log, commit and
+push on feature/FE-HTL-20-hotel-bookings. Do not start the hotel payment flow."
+How the output was used:
+Added the three requested SSR pages with filters, pagination, readable dates and
+money, loading/error/empty states, and the review/cancellation actions. Extended
+the owned hotel booking detail response to include the current user's reservation
+review so the page can reliably edit or delete it. Frontend lint and the Webpack
+production build passed; the default Turbopack build hit its CSS worker permission
+error. Backend build passed.
+================================================
