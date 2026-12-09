@@ -18,6 +18,13 @@ export const dynamic = "force-dynamic";
 
 export const metadata = { title: "Flight booking details" };
 
+function isValidDate(value: string | null | undefined): value is string {
+  if (typeof value !== "string" || value.trim() === "") {
+    return false;
+  }
+  return Number.isFinite(Date.parse(value));
+}
+
 export default async function FlightBookingDetailsPage({
   params,
 }: {
@@ -84,9 +91,11 @@ export default async function FlightBookingDetailsPage({
               <Badge tone="blue">
                 {booking.seatsHeld} seat{booking.seatsHeld === 1 ? "" : "s"}
               </Badge>
-              <Badge tone="gray">
-                Created {formatDateTime(booking.createdAt)}
-              </Badge>
+              {isValidDate(booking.createdAt) && (
+                <Badge tone="gray">
+                  Created {formatDateTime(booking.createdAt)}
+                </Badge>
+              )}
             </div>
           </Card>
 
@@ -115,10 +124,12 @@ export default async function FlightBookingDetailsPage({
                           Departure
                         </p>
                         <p className="mt-1 font-semibold">
-                          {formatDateTime(
-                            flight.departureTime,
-                            details?.departureAirport.timezone ?? "UTC",
-                          )}
+                          {isValidDate(flight.departureTime)
+                            ? formatDateTime(
+                                flight.departureTime,
+                                details?.departureAirport.timezone ?? "UTC",
+                              )
+                            : "Departure time unavailable"}
                         </p>
                       </div>
                       <div>
@@ -126,10 +137,12 @@ export default async function FlightBookingDetailsPage({
                           Arrival
                         </p>
                         <p className="mt-1 font-semibold">
-                          {formatDateTime(
-                            flight.arrivalTime,
-                            details?.arrivalAirport.timezone ?? "UTC",
-                          )}
+                          {isValidDate(flight.arrivalTime)
+                            ? formatDateTime(
+                                flight.arrivalTime,
+                                details?.arrivalAirport.timezone ?? "UTC",
+                              )
+                            : "Arrival time unavailable"}
                         </p>
                       </div>
                     </div>
@@ -155,7 +168,9 @@ export default async function FlightBookingDetailsPage({
                     <div>
                       <dt className="text-muted">Date of birth</dt>
                       <dd className="font-medium">
-                        {formatDate(passenger.dateOfBirth)}
+                        {isValidDate(passenger.dateOfBirth)
+                          ? formatDate(passenger.dateOfBirth)
+                          : "Not provided"}
                       </dd>
                     </div>
                     <div>
@@ -212,9 +227,6 @@ export default async function FlightBookingDetailsPage({
                     {formatMoney(booking.payment.amount, booking.payment.currency)}
                   </span>
                 </div>
-                <p className="text-xs text-muted">
-                  Updated {formatDateTime(booking.payment.createdAt)}
-                </p>
               </div>
             ) : (
               <p className="mt-3 text-sm text-muted">No payment has been recorded.</p>

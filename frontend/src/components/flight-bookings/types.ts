@@ -25,7 +25,7 @@ export type FlightBookingPage = Paginated<FlightBookingListItem>;
 export interface FlightBookingPassenger {
   fullName: string;
   type: string;
-  dateOfBirth: string;
+  dateOfBirth?: string | null;
   documentNumber: string;
   extraBags: number;
   extraBagsWeightKg: number;
@@ -38,7 +38,13 @@ export interface FlightBookingSegment {
   fare: number;
 }
 
-export type FlightBookingFlightDetails = FlightBookingListFlight;
+export type FlightBookingFlightDetails = Omit<
+  FlightBookingListFlight,
+  "departureTime" | "arrivalTime"
+> & {
+  departureTime?: string | null;
+  arrivalTime?: string | null;
+};
 
 export interface FlightBookingDetail {
   _id: string;
@@ -47,7 +53,7 @@ export interface FlightBookingDetail {
   totalPrice: number;
   baggageFee: number;
   seatsHeld: number;
-  createdAt: string;
+  createdAt?: string | null;
   passengers: FlightBookingPassenger[];
   segments: FlightBookingSegment[];
   flights: FlightBookingFlightDetails[];
@@ -56,7 +62,6 @@ export interface FlightBookingDetail {
     amount: number;
     currency: string;
     status: string;
-    createdAt: string;
   } | null;
   refund: {
     id: string;
