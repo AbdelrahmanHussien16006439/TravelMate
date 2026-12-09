@@ -18,6 +18,8 @@ import { ConfirmDialog } from "@/components/ui/Modal";
 import { useToast } from "@/components/ui/Toast";
 import { api } from "@/lib/api/client";
 import { formatDate, formatMoney } from "@/lib/format";
+import { BudgetPanel } from "./BudgetPanel";
+import { TravelPlanner } from "./TravelPlanner";
 import type { Activity, ActivityImage, Itinerary } from "./types";
 
 export function ItineraryEditor({ initialItinerary }: { initialItinerary: Itinerary }) {
@@ -439,6 +441,8 @@ export function ItineraryEditor({ initialItinerary }: { initialItinerary: Itiner
           <p className="text-sm text-muted">City groups appear after you add days.</p>
         )}
       </Card>
+      <BudgetPanel itinerary={itinerary} onUpdated={setItinerary} />
+      <TravelPlanner itinerary={itinerary} />
       <ConfirmDialog
         open={Boolean(deleteDay)}
         danger
