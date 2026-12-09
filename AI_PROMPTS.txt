@@ -1511,4 +1511,21 @@ booking reference confirmation route. The current hotel details link passes hote
 and dates only, so the booking form also lets the user select available rooms while
 accepting room ID query parameters when supplied. Frontend lint and Webpack build
 passed; the default Turbopack build hit its CSS worker permission error.
+### Member 4 - 2026-12-09 - PAY-01, PAY-02, FLT-12, FLT-19, FLT-21, FLT-22
+Student: Member 4
+Tool: ChatGPT / Codex
+Related Requirements: PAY-01, PAY-02, FLT-12, FLT-19, FLT-21, FLT-22
+Prompt:
+"Implement Member 4 Batch A tasks 1 and 2 on feature/FE-PAY-01-flight-booking: add hotel-reusable StripeCheckout, PolicyAcceptance and HoldCountdown, and build the protected dynamic SSR /book/flight flow with passenger age bands, passenger and baggage fields, summary, seat hold, policies, Stripe payment and booking-reference success page. Use shared UI/API/auth helpers, show backend errors, keep phone width in mind, and do not send card details to our backend. Run frontend lint, add this prompt log entry, commit and push."
+How the output was used:
+"Added shared payment components that use Stripe Elements, accept generic flight/hotel booking props, and poll booking status for webhook confirmation. Added the flight passenger form, age and baggage limits, fare summary, 10-minute hold, policy acceptance, payment retry, protected login redirect and booking-reference success page. Frontend lint passed."
+================================================
+### Member 4 - 2026-12-09 - PAY-01, FLT-12, FLT-19, FLT-21
+Student: Member 4
+Tool: ChatGPT / Codex
+Related Requirements: PAY-01, FLT-12, FLT-19, FLT-21
+Prompt:
+"Fix Batch A build errors and reported flight booking/payment issues on feature/FE-PAY-01-flight-booking. Reuse pending payments, make declined card retry work with the same PaymentIntent, calculate passenger fares from segment rows, split loading/validation state, map nested backend errors to readable field messages, fix metadata/layout wording and improve readability. Run frontend lint/build and payment service tests; test decline then success before pushing."
+How the output was used:
+"Fixed the frontend TypeScript build, payment retry and duplicate payment creation, segment fare totals, field errors, loading states, page metadata and booking wording. Lint, production build and payment service tests passed. Full card testing remains pending because the configured MongoDB connection reset during the local run."
 ================================================
