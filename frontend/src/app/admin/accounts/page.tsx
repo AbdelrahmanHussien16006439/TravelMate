@@ -34,7 +34,7 @@ export default async function AccountsPage({ searchParams }: PageProps<"/admin/a
       <PageHeader
         eyebrow="Accounts"
         title="Users & moderators"
-        description={`${result.total} account${result.total === 1 ? "" : "s"}${filtered ? " match your filters" : ""}.`}
+        description={`${result.total} account${result.total === 1 ? "" : "s"}${filtered ? (result.total === 1 ? " matches your filters" : " match your filters") : ""}.`}
         actions={<ButtonLink href="/admin/moderators">+ New moderator</ButtonLink>}
       />
 

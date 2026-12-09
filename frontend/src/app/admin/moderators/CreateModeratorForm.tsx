@@ -3,62 +3,14 @@
 // Create an airline or hotel moderator (ACC-13). The backend checks the provider exists (404 otherwise).
 // The airline / hotel is picked from the admin lists (GET /api/airlines, GET /api/hotels).
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { api } from "@/lib/api/client";
 import { isValidPassword, PASSWORD_HINT } from "@/lib/labels";
 import { Button, FormErrors, FormField, Input, Select, fieldError } from "@/components/ui";
 import { useToast } from "@/components/ui/Toast";
-import type { Paginated } from "@/types/api";
+import { providerLabel, useProviders } from "@/components/admin-moderation/useProviders";
 
 type ModeratorRole = "airline_moderator" | "hotel_moderator";
-
-interface Provider {
-  _id: string;
-  name: string;
-  code?: string;
-  cityId?: { name?: string } | string;
-}
-
-/** Loads every page of the admin airline or hotel list for the dropdown. */
-function useProviders(kind: "airline" | "hotel") {
-  const [providers, setProviders] = useState<Provider[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<unknown>(null);
-
-  useEffect(() => {
-    let active = true;
-    const path = kind === "airline" ? "/airlines" : "/hotels";
-    const timer = window.setTimeout(async () => {
-      setLoading(true);
-      setError(null);
-      try {
-        const first = await api.get<Paginated<Provider>>(path, { query: { page: 1 } });
-        const rest = await Promise.all(
-          Array.from({ length: Math.max(0, first.totalPages - 1) }, (_, i) =>
-            api.get<Paginated<Provider>>(path, { query: { page: i + 2 } }),
-          ),
-        );
-        if (active) setProviders([...first.data, ...rest.flatMap((page) => page.data)]);
-      } catch (err) {
-        if (active) setError(err);
-      } finally {
-        if (active) setLoading(false);
-      }
-    }, 0);
-    return () => {
-      active = false;
-      window.clearTimeout(timer);
-    };
-  }, [kind]);
-
-  return { providers, loading, error };
-}
-
-function providerLabel(provider: Provider): string {
-  if (provider.code) return `${provider.name} (${provider.code})`;
-  const city = typeof provider.cityId === "object" ? provider.cityId?.name : undefined;
-  return city ? `${provider.name} · ${city}` : provider.name;
-}
 
 const EMPTY = { name: "", email: "", role: "airline_moderator" as ModeratorRole, providerId: "", temporaryPassword: "" };
 
@@ -133,7 +85,7 @@ export function CreateModeratorForm() {
       >
         <Select id="providerId" value={form.providerId} onChange={set("providerId")} disabled={providersLoading || providers.length === 0}>
           <option value="">
-            {providersLoading ? `Loading ${provider}s…` : providers.length === 0 ? `No ${provider}s yet` : `Choose a ${provider}`}
+            {providersLoading ? `Loading ${provider}s…` : providers.length === 0 ? `No ${provider}s yet` : `Choose ${provider === "airline" ? "an" : "a"} ${provider}`}
           </option>
           {providers.map((item) => (
             <option key={item._id} value={item._id}>{providerLabel(item)}</option>

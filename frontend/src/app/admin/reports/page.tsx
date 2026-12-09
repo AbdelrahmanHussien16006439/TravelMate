@@ -1,6 +1,7 @@
 import { serverApi } from "@/lib/api/server";
 import { formatDate } from "@/lib/format";
 import { Button, ButtonLink, EmptyState, PageHeader, Pagination, Select, StatusBadge, Table } from "@/components/ui";
+import Link from "next/link";
 import type { Paginated } from "@/types/api";
 import { ReportActions } from "@/components/admin-moderation/ModerationActions";
 
@@ -34,10 +35,19 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
       </form>
       {result.data.length === 0 ? <EmptyState emoji="🚩" title="No reports found" message={filtered ? "Try different filters." : "There are no reports to review."} /> : (
         <Table><thead><tr><th>Type</th><th>Target</th><th>Reason</th><th>Status</th><th>Reported</th><th className="text-right">Actions</th></tr></thead><tbody>
-          {result.data.map((report) => <tr key={report._id}><td className="font-semibold capitalize">{report.targetType}</td><td className="max-w-36 truncate font-mono text-xs">{report.targetId}</td><td className="max-w-xs">{report.reason}</td><td><StatusBadge status={report.status} /></td><td className="whitespace-nowrap text-muted">{formatDate(report.createdAt)}</td><td>{report.status === "open" ? <ReportActions reportId={report._id} targetType={report.targetType} /> : <span className="text-muted">—</span>}</td></tr>)}
+          {result.data.map((report) => <tr key={report._id}><td className="font-semibold capitalize">{report.targetType}</td><td><TargetCell type={report.targetType} id={report.targetId} /></td><td className="max-w-xs">{report.reason}</td><td><StatusBadge status={report.status} /></td><td className="whitespace-nowrap text-muted">{formatDate(report.createdAt)}</td><td>{report.status === "open" ? <ReportActions reportId={report._id} targetType={report.targetType} /> : <span className="text-muted">—</span>}</td></tr>)}
         </tbody></Table>
       )}
       <Pagination page={result.page} totalPages={result.totalPages} basePath="/admin/reports" searchParams={sp} />
     </div>
   );
+}
+
+/** Posts and public itineraries open in a new tab; comments and reviews show their ID for the Content page. */
+function TargetCell({ type, id }: { type: ReportRow["targetType"]; id: string }) {
+  const href = type === "post" ? `/blog/${id}` : type === "itinerary" ? `/explore/${id}` : null;
+  if (href) {
+    return <Link href={href} target="_blank" className="font-semibold text-primary hover:underline">View {type}</Link>;
+  }
+  return <span className="block max-w-36 truncate font-mono text-xs text-muted" title={id}>{id}</span>;
 }
