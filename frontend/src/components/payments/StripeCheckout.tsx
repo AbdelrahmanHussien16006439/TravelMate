@@ -12,12 +12,17 @@ const stripePromise = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
   ? loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY)
   : null;
 
-function PaymentForm({ bookingType, bookingId, onPaid, onRetry }: { bookingType: BookingType; bookingId: string; onPaid: (booking: BookingPaymentStatus) => void; onRetry: () => Promise<void> }) {
+interface PaymentFormProps {
+  bookingType: BookingType;
+  bookingId: string;
+  onPaid: (booking: BookingPaymentStatus) => void;
+}
+
+function PaymentForm({ bookingType, bookingId, onPaid }: PaymentFormProps) {
   const stripe = useStripe();
   const elements = useElements();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
-  const [failed, setFailed] = useState(false);
   const [polling, setPolling] = useState(false);
 
   const pollBooking = useCallback(async () => {
@@ -50,36 +55,20 @@ function PaymentForm({ bookingType, bookingId, onPaid, onRetry }: { bookingType:
     if (!stripe || !elements) return;
     setBusy(true);
     setError(null);
-    setFailed(false);
     let result;
     try {
       result = await stripe.confirmPayment({ elements, confirmParams: { return_url: window.location.href }, redirect: "if_required" });
     } catch (reason) {
       setBusy(false);
       setError(reason);
-      setFailed(true);
       return;
     }
     setBusy(false);
     if (result.error) {
       setError(new Error(result.error.message ?? "Payment could not be completed."));
-      setFailed(true);
       return;
     }
     await pollBooking();
-  }
-
-  async function retryPayment() {
-    setBusy(true);
-    setError(null);
-    try {
-      await onRetry();
-    } catch (reason) {
-      setError(reason);
-      setFailed(true);
-    } finally {
-      setBusy(false);
-    }
   }
 
   return (
@@ -93,15 +82,28 @@ function PaymentForm({ bookingType, bookingId, onPaid, onRetry }: { bookingType:
       <FormErrors error={error} />
       {polling ? <LoadingState label="Payment received. Waiting for booking confirmation…" /> : (
         <div className="flex flex-wrap gap-3">
-          <Button variant="accent" loading={busy} disabled={!stripe || !elements || failed} onClick={submitPayment}>Pay securely</Button>
-          {failed && <Button variant="secondary" loading={busy} onClick={retryPayment}>Retry payment</Button>}
+          <Button variant="accent" loading={busy} disabled={!stripe || !elements} onClick={submitPayment}>Pay securely</Button>
         </div>
       )}
     </Card>
   );
 }
 
-export function StripeCheckout({ bookingType, bookingId, amount, currency = "USD", onPaid }: { bookingType: BookingType; bookingId: string; amount: number; currency?: string; onPaid: (booking: BookingPaymentStatus) => void }) {
+interface StripeCheckoutProps {
+  bookingType: BookingType;
+  bookingId: string;
+  amount: number;
+  currency?: string;
+  onPaid: (booking: BookingPaymentStatus) => void;
+}
+
+export function StripeCheckout({
+  bookingType,
+  bookingId,
+  amount,
+  currency = "USD",
+  onPaid,
+}: StripeCheckoutProps) {
   const [intent, setIntent] = useState<PaymentIntentResponse | null>(null);
   const [error, setError] = useState<unknown>(null);
   const [loading, setLoading] = useState(true);
@@ -116,14 +118,19 @@ export function StripeCheckout({ bookingType, bookingId, amount, currency = "USD
   }, [bookingId, bookingType]);
 
   if (loading) return <LoadingState label="Preparing secure payment…" />;
-  if (error) return <Card><FormErrors error={error} /><p className="mt-3 text-sm text-muted">The payment could not be prepared. Please review the booking and try again.</p></Card>;
+  if (error) {
+    return (
+      <Card>
+        <FormErrors error={error} />
+        <p className="mt-3 text-sm text-muted">
+          The payment could not be prepared. Please review the booking and try again.
+        </p>
+      </Card>
+    );
+  }
   if (!intent) return <Card><p className="text-sm text-muted">Payment is not available for this booking.</p></Card>;
   if (!stripePromise) return <Card><p className="text-sm text-danger">Payments are not configured. Please contact support.</p></Card>;
-
-  async function retryPayment() {
-    const retried = await api.post<PaymentIntentResponse>(`/payments/${intent.paymentId}/retry`);
-    setIntent(retried);
-  }
+  const paymentIntent = intent;
 
   return (
     <div className="space-y-4">
@@ -131,8 +138,8 @@ export function StripeCheckout({ bookingType, bookingId, amount, currency = "USD
         <span className="font-semibold">Amount due</span>
         <span className="text-lg font-extrabold">{formatMoney(amount, currency)}</span>
       </div>
-      <Elements key={intent.clientSecret} stripe={stripePromise} options={{ clientSecret: intent.clientSecret }}>
-        <PaymentForm bookingType={bookingType} bookingId={bookingId} onPaid={onPaid} onRetry={retryPayment} />
+      <Elements key={paymentIntent.clientSecret} stripe={stripePromise} options={{ clientSecret: paymentIntent.clientSecret }}>
+        <PaymentForm bookingType={bookingType} bookingId={bookingId} onPaid={onPaid} />
       </Elements>
     </div>
   );

@@ -9,7 +9,7 @@ import { loginUrl } from "@/lib/auth/routes";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Book a flight | Wayfarer",
+  title: "Book a flight",
   description: "Enter passenger details and securely book your selected flight.",
 };
 
@@ -33,7 +33,7 @@ export default async function FlightBookingPage({ searchParams }: PageProps) {
     user = await getCurrentUser();
   } catch (error) {
     if (error instanceof ApiError) {
-      return <div className="mx-auto max-w-6xl px-4 py-10"><ErrorState title="We could not check your session" message={error.messages.join(" ")} /></div>;
+      return <div className="py-10"><ErrorState title="We could not check your session" message={error.messages.join(" ")} /></div>;
     }
     throw error;
   }
@@ -43,8 +43,14 @@ export default async function FlightBookingPage({ searchParams }: PageProps) {
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:py-12">
-      <PageHeader eyebrow="Flights" title="Complete your booking" description="Add passenger details, review the fare and policies, then pay securely." backHref="/flights" backLabel="Back to flights" />
+    <div className="py-8 sm:py-12">
+      <PageHeader
+        eyebrow="Flights"
+        title="Complete your booking"
+        description="Add passenger details, review the fare and policies, then pay securely."
+        backHref="/flights"
+        backLabel="Back to flights"
+      />
       <FlightBookingForm />
     </div>
   );

@@ -42,8 +42,14 @@ interface AirlineInfo {
 }
 
 interface BookingSummary {
-  segments: Array<{ direction: string; flight: { flightNumber: string; departureTime: string; arrivalTime: string }; cabin: { cabinClass: string; farePerSeat: number; freeBags: number; maxBagWeightKg: number }; passengers: Array<{ type: string; fare: number }>; baggageFee: number }>;
-  passengers: Array<{ fullName: string; type: string; fare: number; extraBags: number; extraBagsWeightKg: number }>;
+  segments: Array<{
+    direction: string;
+    flight: { flightNumber: string; departureTime: string; arrivalTime: string };
+    cabin: { cabinClass: string; farePerSeat: number; freeBags: number; maxBagWeightKg: number };
+    passengers: Array<{ type: string; fare: number }>;
+    baggageFee: number;
+  }>;
+  passengers: Array<{ fullName: string; type: string; extraBags: number; extraBagsWeightKg: number }>;
   baggage: { totalFee: number };
   totalPrice: number;
 }
@@ -67,7 +73,9 @@ function ageOnDate(dateOfBirth: string, departureDate: string): number | null {
   const departure = new Date(departureDate);
   if (Number.isNaN(birth.getTime()) || Number.isNaN(departure.getTime())) return null;
   let age = departure.getUTCFullYear() - birth.getUTCFullYear();
-  const hadBirthday = departure.getUTCMonth() > birth.getUTCMonth() || (departure.getUTCMonth() === birth.getUTCMonth() && departure.getUTCDate() >= birth.getUTCDate());
+  const sameMonth = departure.getUTCMonth() === birth.getUTCMonth();
+  const hadBirthday = departure.getUTCMonth() > birth.getUTCMonth()
+    || (sameMonth && departure.getUTCDate() >= birth.getUTCDate());
   if (!hadBirthday) age -= 1;
   return age;
 }
@@ -81,13 +89,48 @@ function passengerType(passenger: Passenger, departureDate: string): string {
 }
 
 function makePassengers(adults: number, children: number, infants: number): Passenger[] {
-  return Array.from({ length: adults + children + infants }, () => ({ fullName: "", dateOfBirth: "", documentNumber: "", extraBags: 0, extraBagsWeightKg: 0 }));
+  const passengerCount = adults + children + infants;
+  return Array.from({ length: passengerCount }, () => ({
+    fullName: "",
+    dateOfBirth: "",
+    documentNumber: "",
+    extraBags: 0,
+    extraBagsWeightKg: 0,
+  }));
 }
 
 function passengerFieldError(error: unknown, index: number, field: keyof Passenger): string | undefined {
   const messages = errorMessages(error);
   const nestedPath = new RegExp(`passengers(?:\\.|\\[)${index}(?:\\]|\\.)\\.?${field}`, "i");
-  return messages.find((message) => nestedPath.test(message)) ?? (index === 0 ? fieldError(error, field) : undefined);
+  const message = messages.find((item) => nestedPath.test(item)) ?? (index === 0 ? fieldError(error, field) : undefined);
+  if (!message) return undefined;
+  if (message.toLowerCase().includes("must not be empty")) {
+    if (field === "fullName") return "Full name is required.";
+    if (field === "dateOfBirth") return "Date of birth is required.";
+    if (field === "documentNumber") return "Passport or ID number is required.";
+  }
+  if (field === "dateOfBirth" && message.toLowerCase().includes("valid")) {
+    return "Enter a valid date of birth.";
+  }
+  if (field === "fullName" && message.toLowerCase().includes("120")) {
+    return "Full name must be 120 characters or fewer.";
+  }
+  if (field === "documentNumber" && message.toLowerCase().includes("80")) {
+    return "Passport or ID number must be 80 characters or fewer.";
+  }
+  if (field === "extraBags") {
+    return message.toLowerCase().includes("integer")
+      ? "Enter a whole number of bags."
+      : "Extra bags exceed the airline's limit.";
+  }
+  if (field === "extraBagsWeightKg") return "Enter a valid weight within the selected cabin limit.";
+  return message;
+}
+
+function formLevelErrors(error: unknown): Error | null {
+  if (!error) return null;
+  const messages = errorMessages(error).filter((message) => !message.startsWith("passengers.") && !message.startsWith("passengers["));
+  return messages.length ? new Error(messages.join(" ")) : null;
 }
 
 export function FlightBookingForm() {
@@ -103,22 +146,27 @@ export function FlightBookingForm() {
   const [passengers, setPassengers] = useState(() => makePassengers(adults, children, infants));
   const [flights, setFlights] = useState<FlightInfo[]>([]);
   const [airline, setAirline] = useState<AirlineInfo | null>(null);
-  const [loading, setLoading] = useState(Boolean(outbound));
+  const [loadingFlights, setLoadingFlights] = useState(Boolean(outbound));
+  const [reviewing, setReviewing] = useState(false);
+  const [holding, setHolding] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const [summary, setSummary] = useState<BookingSummary | null>(null);
   const [held, setHeld] = useState<HeldBooking | null>(null);
   const [success, setSuccess] = useState<BookingPaymentStatus | null>(null);
   const [policiesAccepted, setPoliciesAccepted] = useState(false);
   const [holdExpired, setHoldExpired] = useState(false);
+  const [showValidation, setShowValidation] = useState(false);
 
   useEffect(() => {
-    if (!outbound) {
+    if (!selection(outboundValue)) {
       return;
     }
     let active = true;
     async function loadSelections() {
       try {
-        const selections = [outbound, ...(returning ? [returning] : [])];
+        const selections = [outboundValue, returnValue]
+          .map((value) => selection(value))
+          .filter((item): item is FlightSelection => item !== null);
         const loaded = await Promise.all(selections.map((item) => api.get<FlightInfo>(`/flights/${item.flightId}`)));
         if (!active) return;
         setFlights(loaded);
@@ -127,21 +175,45 @@ export function FlightBookingForm() {
       } catch (reason) {
         if (active) setError(reason);
       } finally {
-        if (active) setLoading(false);
+        if (active) setLoadingFlights(false);
       }
     }
     void loadSelections();
     return () => { active = false; };
-  }, [outbound, returning]);
+  }, [outboundValue, returnValue]);
 
-  if (loading) return <LoadingState label="Loading your selected flights…" />;
-  if (!outbound) return <EmptyState title="Choose a flight first" message="Select an outbound flight and cabin to start a booking." icon="plane" />;
-  if (error && !flights.length) return <ErrorState title="Selected flights could not be loaded" message={error instanceof ApiError ? error.messages.join(" ") : "Please check the flight selection and try again."} action={<Button onClick={() => window.location.reload()}>Try again</Button>} />;
+  if (loadingFlights) return <LoadingState label="Loading your selected flights…" />;
+  if (!outbound) {
+    return (
+      <EmptyState
+        title="Choose a flight first"
+        message="Select an outbound flight and cabin to start a booking."
+        icon="plane"
+      />
+    );
+  }
+  if (error && !flights.length) {
+    const message = error instanceof ApiError
+      ? error.messages.join(" ")
+      : "Please check the flight selection and try again.";
+    return (
+      <ErrorState
+        title="Selected flights could not be loaded"
+        message={message}
+        action={<Button onClick={() => window.location.reload()}>Try again</Button>}
+      />
+    );
+  }
   if (!flights.length) return <ErrorState title="Flight selection is unavailable" />;
 
   const departureDate = flights[0].departureTimeUtc;
   const maxBags = airline?.baggagePolicy?.maxExtraBagsPerPassenger ?? 0;
-  const maxBagWeightKg = Math.min(...flights.map((flight) => flight.cabins.find((cabin) => cabin.id === (flight.id === outbound.flightId ? outbound.cabinId : returning?.cabinId))?.maxBagWeightKg ?? 0));
+  const selectedCabinWeights = flights.map((flight) => {
+    const cabinId = flight.id === outbound.flightId ? outbound.cabinId : returning?.cabinId;
+    const cabin = flight.cabins.find((item) => item.id === cabinId);
+    return cabin?.maxBagWeightKg ?? 0;
+  });
+  const maxBagWeightKg = Math.min(...selectedCabinWeights);
   const passengerData = passengers;
   const payload = { outbound, ...(returning ? { return: returning } : {}), passengers: passengerData };
   const infantCount = passengerData.filter((passenger) => {
@@ -152,7 +224,11 @@ export function FlightBookingForm() {
     const age = ageOnDate(passenger.dateOfBirth, departureDate);
     return age !== null && age >= 12;
   }).length;
-  const passengerError = adultCount < 1 ? "At least one adult passenger is required." : infantCount > adultCount ? "There cannot be more infants than adults." : undefined;
+  const passengerError = adultCount < 1
+    ? "At least one adult passenger is required."
+    : infantCount > adultCount
+      ? "There cannot be more infants than adults."
+      : undefined;
   const passengerFieldIssues = passengerData.map((passenger) => {
     const age = ageOnDate(passenger.dateOfBirth, departureDate);
     return {
@@ -165,29 +241,29 @@ export function FlightBookingForm() {
           : undefined,
     };
   });
-  const fieldIssue = passengerFieldIssues.find((issues) => issues.dateOfBirth || issues.extraBags || issues.extraBagsWeightKg);
-  const hasPassengerFieldIssues = Boolean(fieldIssue);
+  const hasPassengerFieldIssues = passengerFieldIssues.some((issues) => issues.dateOfBirth || issues.extraBags || issues.extraBagsWeightKg);
 
   async function previewBooking(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
+    setShowValidation(true);
     if (passengerError || hasPassengerFieldIssues) {
       setError(new Error(passengerError ?? "Correct the passenger details marked below."));
       return;
     }
-    setLoading(true);
+    setReviewing(true);
     try {
       const result = await api.post<BookingSummary>("/flight-bookings", payload);
       setSummary(result);
     } catch (reason) {
       setError(reason);
     } finally {
-      setLoading(false);
+      setReviewing(false);
     }
   }
 
   async function placeHold() {
-    setLoading(true);
+    setHolding(true);
     setError(null);
     try {
       const result = await api.post<HeldBooking>("/flight-bookings/hold", payload);
@@ -195,12 +271,15 @@ export function FlightBookingForm() {
     } catch (reason) {
       setError(reason);
     } finally {
-      setLoading(false);
+      setHolding(false);
     }
   }
 
   function updatePassenger(index: number, field: keyof Passenger, value: string | number) {
-    setPassengers((current) => current.map((passenger, passengerIndex) => passengerIndex === index ? { ...passenger, [field]: value } : passenger));
+    setPassengers((current) => current.map((passenger, passengerIndex) => {
+      if (passengerIndex !== index) return passenger;
+      return { ...passenger, [field]: value };
+    }));
   }
 
   function finish(booking: BookingPaymentStatus) {
@@ -213,18 +292,36 @@ export function FlightBookingForm() {
 
   if (held) {
     const bookingId = held.booking._id ?? held.booking.id;
-    if (!bookingId) return <ErrorState title="Booking reference is missing" message="Please open My flight bookings to check its status." />;
+    if (!bookingId) {
+      return (
+        <ErrorState
+          title="Booking reference is missing"
+          message="Please open My flight bookings to check its status."
+        />
+      );
+    }
     return (
       <div className="space-y-6">
         <HoldCountdown expiresAt={held.holdExpiresAt} onExpired={() => setHoldExpired(true)} />
         <Card className="space-y-3">
           <h2 className="text-xl font-bold">Booking summary</h2>
-          <p className="text-sm text-muted">{held.summary.passengers.length} passengers · {held.summary.segments.length} flight segment{held.summary.segments.length === 1 ? "" : "s"}</p>
+          <p className="text-sm text-muted">
+            {held.summary.passengers.length} passenger{held.summary.passengers.length === 1 ? "" : "s"}
+            {" · "}
+            {held.summary.segments.length} flight segment{held.summary.segments.length === 1 ? "" : "s"}
+          </p>
           <p className="text-2xl font-extrabold">{formatMoney(held.booking.totalPrice)}</p>
           <p className="text-sm text-muted">Extra baggage: {formatMoney(held.summary.baggage.totalFee)}</p>
         </Card>
         <PolicyAcceptance bookingType="flight" bookingId={bookingId} onAccepted={() => setPoliciesAccepted(true)} />
-        {policiesAccepted && !holdExpired && <StripeCheckout bookingType="flight" bookingId={bookingId} amount={held.booking.totalPrice} onPaid={finish} />}
+        {policiesAccepted && !holdExpired && (
+          <StripeCheckout
+            bookingType="flight"
+            bookingId={bookingId}
+            amount={held.booking.totalPrice}
+            onPaid={finish}
+          />
+        )}
         {holdExpired && <ErrorState title="Your booking hold has expired" message="Start the booking again to check seat availability." />}
         <FormErrors error={error} />
       </div>
@@ -234,13 +331,24 @@ export function FlightBookingForm() {
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
       <form noValidate onSubmit={previewBooking} className="space-y-5">
-        <FormErrors error={error} />
-        <FormErrors error={passengerError ? new Error(passengerError) : null} />
+        <FormErrors error={formLevelErrors(error)} />
+        {showValidation && passengerError && (
+          <p role="alert" className="rounded-2xl border border-danger/20 bg-danger-soft px-4 py-3 text-sm font-medium text-danger">
+            {passengerError}
+          </p>
+        )}
+        {showValidation && hasPassengerFieldIssues && (
+          <p role="alert" className="rounded-2xl border border-danger/20 bg-danger-soft px-4 py-3 text-sm font-medium text-danger">
+            Correct the passenger details marked below.
+          </p>
+        )}
         <Card className="space-y-5">
           <div>
             <p className="text-xs font-bold uppercase tracking-wider text-accent">Passenger details</p>
             <h2 className="mt-1 text-xl font-bold">Who is travelling?</h2>
-            <p className="mt-1 text-sm text-muted">Age bands are calculated on the outbound departure date, {formatDateTime(departureDate, flights[0].departureAirport.timezone)}.</p>
+            <p className="mt-1 text-sm text-muted">
+              Age bands are calculated on the outbound departure date, {formatDateTime(departureDate, flights[0].departureAirport.timezone)}.
+            </p>
           </div>
           {passengers.map((passenger, index) => (
             <section key={index} className="space-y-4 border-t border-border pt-5">
@@ -248,26 +356,86 @@ export function FlightBookingForm() {
                 <h3 className="font-bold">Passenger {index + 1}</h3>
                 <Badge tone="blue">{passengerType(passenger, departureDate)}</Badge>
               </div>
-              <FormField label="Full name" htmlFor={`passenger-${index}-name`} required error={passengerFieldError(error, index, "fullName")}>
-                <Input id={`passenger-${index}-name`} autoComplete="name" maxLength={120} value={passenger.fullName} onChange={(event) => updatePassenger(index, "fullName", event.target.value)} />
+              <FormField
+                label="Full name"
+                htmlFor={`passenger-${index}-name`}
+                required
+                error={passengerFieldError(error, index, "fullName")}
+              >
+                <Input
+                  id={`passenger-${index}-name`}
+                  autoComplete="name"
+                  maxLength={120}
+                  value={passenger.fullName}
+                  onChange={(event) => updatePassenger(index, "fullName", event.target.value)}
+                />
               </FormField>
-              <FormField label="Date of birth" htmlFor={`passenger-${index}-dob`} required hint="Used to determine the fare and age band." error={passengerFieldIssues[index].dateOfBirth ?? passengerFieldError(error, index, "dateOfBirth")}>
-                <Input id={`passenger-${index}-dob`} type="date" max={departureDate.slice(0, 10)} value={passenger.dateOfBirth} onChange={(event) => updatePassenger(index, "dateOfBirth", event.target.value)} />
+              <FormField
+                label="Date of birth"
+                htmlFor={`passenger-${index}-dob`}
+                required
+                hint="Used to determine the fare and age band."
+                error={showValidation ? passengerFieldIssues[index].dateOfBirth ?? passengerFieldError(error, index, "dateOfBirth") : undefined}
+              >
+                <Input
+                  id={`passenger-${index}-dob`}
+                  type="date"
+                  max={departureDate.slice(0, 10)}
+                  value={passenger.dateOfBirth}
+                  onChange={(event) => updatePassenger(index, "dateOfBirth", event.target.value)}
+                />
               </FormField>
-              <FormField label="Passport or ID number" htmlFor={`passenger-${index}-document`} required error={passengerFieldError(error, index, "documentNumber")}>
-                <Input id={`passenger-${index}-document`} maxLength={80} autoComplete="off" value={passenger.documentNumber} onChange={(event) => updatePassenger(index, "documentNumber", event.target.value)} />
+              <FormField
+                label="Passport or ID number"
+                htmlFor={`passenger-${index}-document`}
+                required
+                error={passengerFieldError(error, index, "documentNumber")}
+              >
+                <Input
+                  id={`passenger-${index}-document`}
+                  maxLength={80}
+                  autoComplete="off"
+                  value={passenger.documentNumber}
+                  onChange={(event) => updatePassenger(index, "documentNumber", event.target.value)}
+                />
               </FormField>
               <div className="grid gap-4 sm:grid-cols-2">
-                <FormField label="Extra bags" htmlFor={`passenger-${index}-bags`} hint={`Maximum ${maxBags} per passenger`} error={passengerFieldIssues[index].extraBags ?? passengerFieldError(error, index, "extraBags")}>
-                  <Input id={`passenger-${index}-bags`} type="number" min={0} max={maxBags} step={1} value={passenger.extraBags} onChange={(event) => updatePassenger(index, "extraBags", Number(event.target.value))} />
+                <FormField
+                  label="Extra bags"
+                  htmlFor={`passenger-${index}-bags`}
+                  hint={`Maximum ${maxBags} per passenger`}
+                  error={showValidation ? passengerFieldIssues[index].extraBags ?? passengerFieldError(error, index, "extraBags") : undefined}
+                >
+                  <Input
+                    id={`passenger-${index}-bags`}
+                    type="number"
+                    min={0}
+                    max={maxBags}
+                    step={1}
+                    value={passenger.extraBags}
+                    onChange={(event) => updatePassenger(index, "extraBags", Number(event.target.value))}
+                  />
                 </FormField>
-                <FormField label="Weight per extra bag (kg)" htmlFor={`passenger-${index}-weight`} hint="Must be within the selected cabin limit." error={passengerFieldIssues[index].extraBagsWeightKg ?? passengerFieldError(error, index, "extraBagsWeightKg")}>
-                  <Input id={`passenger-${index}-weight`} type="number" min={0} max={maxBagWeightKg} step="0.1" value={passenger.extraBagsWeightKg} onChange={(event) => updatePassenger(index, "extraBagsWeightKg", Number(event.target.value))} />
+                <FormField
+                  label="Weight per extra bag (kg)"
+                  htmlFor={`passenger-${index}-weight`}
+                  hint="Must be within the selected cabin limit."
+                  error={showValidation ? passengerFieldIssues[index].extraBagsWeightKg ?? passengerFieldError(error, index, "extraBagsWeightKg") : undefined}
+                >
+                  <Input
+                    id={`passenger-${index}-weight`}
+                    type="number"
+                    min={0}
+                    max={maxBagWeightKg}
+                    step="0.1"
+                    value={passenger.extraBagsWeightKg}
+                    onChange={(event) => updatePassenger(index, "extraBagsWeightKg", Number(event.target.value))}
+                  />
                 </FormField>
               </div>
             </section>
           ))}
-          <Button type="submit" variant="accent" loading={loading}>Review booking</Button>
+          <Button type="submit" variant="accent" loading={reviewing}>Review booking</Button>
         </Card>
       </form>
 
@@ -277,12 +445,17 @@ export function FlightBookingForm() {
           {flights.map((flight, index) => {
             const cabinId = index === 0 ? outbound.cabinId : returning?.cabinId;
             const cabin = flight.cabins.find((item) => item.id === cabinId);
+            const freeBags = summary?.segments[index]?.cabin.freeBags ?? cabin?.freeBags ?? 0;
             return (
               <div key={flight.id} className="border-t border-border pt-3 text-sm">
                 <p className="font-semibold">{flight.airline.name} · {flight.flightNumber}</p>
                 <p className="mt-1 text-muted">{flight.departureAirport.iataCode} to {flight.arrivalAirport.iataCode}</p>
                 <p className="text-muted">{formatDateTime(flight.departureTimeUtc, flight.departureAirport.timezone)}</p>
-                <p className="text-muted">{cabin?.cabinClass.replace(/_/g, " ")} · {cabin?.freeBags ?? 0} included bags</p>
+                <p className="text-muted">
+                  {cabin?.cabinClass.replace(/_/g, " ")}
+                  {" · "}
+                  {freeBags} included bag{freeBags === 1 ? "" : "s"}
+                </p>
                 {cabin && <p className="mt-1 font-semibold">{formatMoney(cabin.price)} per seat</p>}
               </div>
             );
@@ -291,16 +464,22 @@ export function FlightBookingForm() {
             <div className="space-y-2 border-t border-border pt-4">
               <p className="flex justify-between gap-3 text-sm"><span>Passengers</span><span>{summary.passengers.length}</span></p>
               <div className="space-y-2 border-t border-border py-3">
-                {summary.passengers.map((passenger, index) => (
-                  <p key={`${passenger.fullName}-${index}`} className="flex flex-wrap justify-between gap-2 text-sm">
-                    <span>{passenger.fullName} · {passenger.type}{passenger.extraBags ? ` · ${passenger.extraBags} extra bag${passenger.extraBags === 1 ? "" : "s"}` : ""}</span>
-                    <span>{formatMoney(passenger.fare)}</span>
-                  </p>
-                ))}
+                {summary.passengers.map((passenger, index) => {
+                  const fare = summary.segments.reduce((total, segment) => total + (segment.passengers[index]?.fare ?? 0), 0);
+                  return (
+                    <p key={`${passenger.fullName}-${index}`} className="flex flex-wrap justify-between gap-2 text-sm">
+                      <span>
+                        {passenger.fullName} · {passenger.type}
+                        {passenger.extraBags ? ` · ${passenger.extraBags} extra bag${passenger.extraBags === 1 ? "" : "s"}` : ""}
+                      </span>
+                      <span>{formatMoney(fare)}</span>
+                    </p>
+                  );
+                })}
               </div>
               <p className="flex justify-between gap-3 text-sm"><span>Extra baggage</span><span>{formatMoney(summary.baggage.totalFee)}</span></p>
               <p className="flex justify-between gap-3 text-lg font-extrabold"><span>Total</span><span>{formatMoney(summary.totalPrice)}</span></p>
-              <Button onClick={() => void placeHold()} variant="accent" loading={loading} className="w-full">Hold seats and continue</Button>
+              <Button onClick={() => void placeHold()} variant="accent" loading={holding} className="w-full">Hold seats and continue</Button>
             </div>
           )}
         </Card>

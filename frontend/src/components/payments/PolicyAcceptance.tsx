@@ -3,12 +3,15 @@
 import { useEffect, useState } from "react";
 import { api, ApiError } from "@/lib/api/client";
 import { Button, Card, Checkbox, ErrorState, FormErrors, LoadingState } from "@/components/ui";
+import { formatMoney } from "@/lib/format";
 import type { BookingPolicies, BookingType } from "./types";
 
 function PolicyRows({ policies }: { policies: BookingPolicies }) {
   const cancellationTiers = policies.cancellationTiers ?? [];
   const baggage = policies.baggagePolicy;
-  const additional = Object.entries(policies).filter(([key]) => !["cancellationTiers", "baggagePolicy", "bookingType"].includes(key));
+  const additional = Object.entries(policies).filter(([key]) => {
+    return !["cancellationTiers", "baggagePolicy", "bookingType"].includes(key);
+  });
 
   return (
     <div className="space-y-4 text-sm">
@@ -16,24 +19,44 @@ function PolicyRows({ policies }: { policies: BookingPolicies }) {
         <h3 className="font-bold">Cancellation policy</h3>
         {cancellationTiers.length ? (
           <ul className="mt-2 space-y-1 text-muted">
-            {cancellationTiers.map((tier) => <li key={`${tier.daysBefore}-${tier.refundPercent}`}>{tier.daysBefore} or more days before: {tier.refundPercent}% refund</li>)}
+            {cancellationTiers.map((tier) => (
+              <li key={`${tier.daysBefore}-${tier.refundPercent}`}>
+                {tier.daysBefore} or more days before: {tier.refundPercent}% refund
+              </li>
+            ))}
           </ul>
-        ) : <p className="mt-1 text-muted">No cancellation refund is available.</p>}
+        ) : (
+          <p className="mt-1 text-muted">No cancellation refund is available.</p>
+        )}
       </div>
       {baggage && (
         <div>
           <h3 className="font-bold">Baggage policy</h3>
-          <p className="mt-1 text-muted">{baggage.freeBags ?? 0} included bags. Up to {baggage.maxExtraBagsPerPassenger ?? 0} extra bags per passenger{baggage.extraBagPrice !== undefined ? ` at ${baggage.extraBagPrice} per bag` : ""}.</p>
+          <p className="mt-1 text-muted">
+            Up to {baggage.maxExtraBagsPerPassenger ?? 0} extra bags per passenger
+            {baggage.extraBagPrice !== undefined ? ` at ${formatMoney(baggage.extraBagPrice)} per bag` : ""}.
+          </p>
         </div>
       )}
       {additional.map(([key, value]) => (
-        <p key={key} className="text-muted"><span className="font-semibold text-foreground">{key.replace(/([A-Z])/g, " $1")}:</span> {String(value)}</p>
+        <p key={key} className="text-muted">
+          <span className="font-semibold text-foreground">
+            {key.replace(/([A-Z])/g, " $1")}:
+          </span>{" "}
+          {String(value)}
+        </p>
       ))}
     </div>
   );
 }
 
-export function PolicyAcceptance({ bookingType, bookingId, onAccepted }: { bookingType: BookingType; bookingId: string; onAccepted: () => void }) {
+interface PolicyAcceptanceProps {
+  bookingType: BookingType;
+  bookingId: string;
+  onAccepted: () => void;
+}
+
+export function PolicyAcceptance({ bookingType, bookingId, onAccepted }: PolicyAcceptanceProps) {
   const [policies, setPolicies] = useState<BookingPolicies | null>(null);
   const [consented, setConsented] = useState(false);
   const [accepted, setAccepted] = useState(false);
@@ -65,7 +88,10 @@ export function PolicyAcceptance({ bookingType, bookingId, onAccepted }: { booki
   }
 
   if (loading) return <LoadingState label="Loading booking policies…" />;
-  if (error && !policies) return <ErrorState title="Policies could not be loaded" message={error instanceof ApiError ? error.messages.join(" ") : "Please try again."} />;
+  if (error && !policies) {
+    const message = error instanceof ApiError ? error.messages.join(" ") : "Please try again.";
+    return <ErrorState title="Policies could not be loaded" message={message} />;
+  }
   if (!policies) return <ErrorState title="Policies are unavailable" />;
 
   return (
@@ -76,7 +102,13 @@ export function PolicyAcceptance({ bookingType, bookingId, onAccepted }: { booki
       </div>
       <PolicyRows policies={policies} />
       <FormErrors error={error} />
-      <Checkbox id={`accept-${bookingId}`} checked={accepted || consented} disabled={saving || accepted} onChange={(event) => setConsented(event.target.checked)} label="I have read and accept these booking policies." />
+      <Checkbox
+        id={`accept-${bookingId}`}
+        checked={accepted || consented}
+        disabled={saving || accepted}
+        onChange={(event) => setConsented(event.target.checked)}
+        label="I have read and accept these booking policies."
+      />
       {saving && <p className="text-sm text-muted">Saving your acceptance…</p>}
       {accepted && <p className="text-sm font-semibold text-success">Policies accepted.</p>}
       {!accepted && <Button onClick={accept} loading={saving} disabled={!consented}>Accept policies</Button>}
