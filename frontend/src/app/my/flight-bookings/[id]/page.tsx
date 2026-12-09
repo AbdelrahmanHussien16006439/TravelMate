@@ -180,7 +180,9 @@ export default async function FlightBookingDetailsPage({
                     <div>
                       <dt className="text-muted">Extra bags</dt>
                       <dd className="font-medium">
-                        {passenger.extraBags} · {passenger.extraBagsWeightKg} kg per bag
+                        {passenger.extraBags > 0
+                          ? `${passenger.extraBags} extra bag${passenger.extraBags === 1 ? "" : "s"} · ${passenger.extraBagsWeightKg} kg each`
+                          : "None"}
                       </dd>
                     </div>
                   </dl>
