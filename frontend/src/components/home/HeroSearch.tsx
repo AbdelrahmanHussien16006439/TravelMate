@@ -10,6 +10,9 @@ import { Button, Icon, Input, Select } from "@/components/ui";
 import { cn } from "@/lib/cn";
 
 export interface CityOption {
+  /** Database id, sent as ?cityId= so the hotel search form can show the chosen city. */
+  id: string;
+  /** Seeded city code (e.g. "cairo"), used to pick the destination photo. */
   code: string;
   name: string;
   country: string;
@@ -158,7 +161,7 @@ export function HeroSearch({ cities, airports }: { cities: CityOption[]; airport
               <Select value={cityId} onChange={(e) => setCityId(e.target.value)} aria-label="Destination city">
                 <option value="">Where are you going?</option>
                 {cities.map((c) => (
-                  <option key={c.code} value={c.code}>
+                  <option key={c.id} value={c.id}>
                     {c.name}, {c.country}
                   </option>
                 ))}
