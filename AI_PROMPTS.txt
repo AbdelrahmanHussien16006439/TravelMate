@@ -1490,3 +1490,25 @@ review so the page can reliably edit or delete it. Frontend lint and the Webpack
 production build passed; the default Turbopack build hit its CSS worker permission
 error. Backend build passed.
 ================================================
+================================================
+### Member 6 — 2026-12-09 15:55 Africa/Cairo — HTL-16, HTL-18
+Date: 2026-12-09
+Student: Member 6
+Tool: ChatGPT / Codex
+Related Requirements: HTL-16, HTL-18
+Prompt:
+"Build Member 6 Task 3 at /book/hotel on feature/FE-HTL-16-book-hotel. Load the
+hotel, dates, available and selected rooms; collect adults and child ages by room;
+show a formatted total; POST the hold with a button-only loading state and the
+specified 409 message; show a countdown from holdExpiresAt; add the reference
+success route. Protect it with login redirect, use noValidate and submit button
+semantics, show field errors, and leave the exact Member 4 payment integration TODO
+without copying her components. Push when complete."
+How the output was used:
+Added the responsive SSR booking route and client room/guest form, room hold request,
+409 availability feedback, expiry countdown, route loading/error states, and the
+booking reference confirmation route. The current hotel details link passes hotel
+and dates only, so the booking form also lets the user select available rooms while
+accepting room ID query parameters when supplied. Frontend lint and Webpack build
+passed; the default Turbopack build hit its CSS worker permission error.
+================================================
