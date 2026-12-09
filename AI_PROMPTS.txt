@@ -1529,3 +1529,13 @@ Prompt:
 How the output was used:
 "Fixed the frontend TypeScript build, payment retry and duplicate payment creation, segment fare totals, field errors, loading states, page metadata and booking wording. Lint, production build and payment service tests passed. Full card testing remains pending because the configured MongoDB connection reset during the local run."
 ================================================
+
+### Member 6 - 2026-12-09 - HTL-16, HTL-18, PAY-01
+Student: Member 6
+Tool: ChatGPT / Codex
+Related Requirements: HTL-16, HTL-18, PAY-01
+Prompt:
+"Complete the hotel booking payment step on feature/FE-HTL-16-book-hotel using Member 4's shared hold countdown, policy acceptance and Stripe checkout. Confirm the actual POST /hotel-bookings identifier, handle expired holds, preserve the summary, route paid bookings to the hotel success page, run frontend lint/build, and push the finished changes."
+How the output was used:
+"Replaced the local hotel hold timer and payment placeholder with HoldCountdown, PolicyAcceptance and StripeCheckout. Used the backend response's id for policy and payment requests, hid payment after hold expiry, and routed successful payment confirmation to the booking success page."
+================================================

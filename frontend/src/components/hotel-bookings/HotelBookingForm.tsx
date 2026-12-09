@@ -1,10 +1,15 @@
 "use client";
 
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { api, ApiError } from "@/lib/api/client";
-import { formatDate, formatDateTime, formatMoney } from "@/lib/format";
-import { Badge, Button, Card, EmptyState, ErrorState, FormErrors, FormField, Icon, Input } from "@/components/ui";
+import { formatDate, formatMoney } from "@/lib/format";
+import { Badge, Button, Card, EmptyState, ErrorState, FormErrors, FormField, Input } from "@/components/ui";
+import { HoldCountdown } from "@/components/payments/HoldCountdown";
+import { PolicyAcceptance } from "@/components/payments/PolicyAcceptance";
+import { StripeCheckout } from "@/components/payments/StripeCheckout";
+import type { BookingPaymentStatus } from "@/components/payments/types";
 import type { AvailableHotelRoom, HotelHold, HotelRoomSelection } from "./booking-types";
 
 interface HotelBookingFormProps {
@@ -62,34 +67,8 @@ function topLevelError(error: unknown): ApiError | null {
   return globalMessages.length > 0 ? new ApiError(error instanceof ApiError ? error.status : 400, globalMessages) : null;
 }
 
-function HoldTimer({ expiresAt }: { expiresAt: string }) {
-  const [secondsLeft, setSecondsLeft] = useState(() => Math.max(0, Math.floor((new Date(expiresAt).getTime() - Date.now()) / 1000)));
-
-  useEffect(() => {
-    const interval = window.setInterval(() => {
-      setSecondsLeft(Math.max(0, Math.floor((new Date(expiresAt).getTime() - Date.now()) / 1000)));
-    }, 1000);
-    return () => window.clearInterval(interval);
-  }, [expiresAt]);
-
-  const minutes = Math.floor(secondsLeft / 60).toString().padStart(2, "0");
-  const seconds = (secondsLeft % 60).toString().padStart(2, "0");
-
-  return (
-    <div className="flex flex-col gap-2 rounded-2xl border border-warning/30 bg-warning-soft p-4 sm:flex-row sm:items-center sm:justify-between">
-      <div className="flex items-center gap-3">
-        <Icon name="calendar" className="h-5 w-5 text-warning" />
-        <div>
-          <p className="font-semibold">Room hold expires at {formatDateTime(expiresAt)}</p>
-          <p className="text-sm text-muted">Continue with the next booking step before the hold expires.</p>
-        </div>
-      </div>
-      <p className="font-mono text-2xl font-bold text-warning" aria-live="polite">{secondsLeft > 0 ? `${minutes}:${seconds}` : "Expired"}</p>
-    </div>
-  );
-}
-
 export function HotelBookingForm({ hotelId, checkIn, checkOut, nights, availableRooms, selectedRoomIds }: HotelBookingFormProps) {
+  const router = useRouter();
   const [occupants, setOccupants] = useState<RoomOccupants[]>(() =>
     availableRooms
       .filter((room) => selectedRoomIds.includes(room._id))
@@ -98,6 +77,8 @@ export function HotelBookingForm({ hotelId, checkIn, checkOut, nights, available
   const [requestError, setRequestError] = useState<unknown>(null);
   const [submitting, setSubmitting] = useState(false);
   const [hold, setHold] = useState<HotelHold | null>(null);
+  const [holdExpired, setHoldExpired] = useState(false);
+  const [policiesAccepted, setPoliciesAccepted] = useState(false);
 
   const selectedRooms = useMemo(
     () => occupants.flatMap((selection) => {
@@ -114,6 +95,10 @@ export function HotelBookingForm({ hotelId, checkIn, checkOut, nights, available
   const childError = matchingError(requestError, ["childrenages", "child age", "age"]);
   const occupancyError = messages.find((message) => /maximum occupancy|room .* exceeds/i.test(message) && roomIndex(message) === undefined);
   const availabilityHref = `/hotels/${hotelId}?${new URLSearchParams({ checkIn, checkOut }).toString()}`;
+
+  function finish(booking: BookingPaymentStatus) {
+    router.push(`/book/hotel/success?reference=${encodeURIComponent(booking.bookingReference ?? "")}`);
+  }
 
   function toggleRoom(roomId: string, checked: boolean) {
     setRequestError(null);
@@ -204,12 +189,30 @@ export function HotelBookingForm({ hotelId, checkIn, checkOut, nights, available
             <span>{formatMoney(hold.totalPrice)}</span>
           </div>
         </Card>
-        <HoldTimer expiresAt={hold.holdExpiresAt} />
-        {/* TODO: PolicyAcceptance + StripeCheckout from Member 4 */}
-        <Card>
-          <h2 className="font-bold">Next step</h2>
-          <p className="mt-1 text-sm text-muted">Your rooms are held. Policy acceptance and payment will continue here.</p>
-        </Card>
+        <HoldCountdown expiresAt={hold.holdExpiresAt} onExpired={() => setHoldExpired(true)} />
+        {holdExpired ? (
+          <ErrorState
+            title="Your room hold has expired"
+            message="Start the booking again to check availability."
+            action={<Link href={availabilityHref} className="font-semibold text-primary">Return to the hotel page</Link>}
+          />
+        ) : (
+          <>
+            <PolicyAcceptance
+              bookingType="hotel"
+              bookingId={hold.id}
+              onAccepted={() => setPoliciesAccepted(true)}
+            />
+            {policiesAccepted && (
+              <StripeCheckout
+                bookingType="hotel"
+                bookingId={hold.id}
+                amount={hold.totalPrice}
+                onPaid={finish}
+              />
+            )}
+          </>
+        )}
       </div>
     );
   }
