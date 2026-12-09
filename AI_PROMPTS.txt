@@ -1421,3 +1421,15 @@ Prompt:
 How the output was used:
 "Set the form buttons to submit, added noValidate to ActivityForm, extracted the new image from the returned itinerary, added title metadata, and reformatted ItineraryEditor. Frontend lint passed."
 ================================================
+### Member 7 - 2026-12-09 - ITN-14, ITN-16, ITN-18, ITN-20, ITN-21, ITN-25, ITN-26
+Prompt:
+"Implement Member 7 Batch B: add itinerary budget entry and transport cost management with converted summaries; add city-group hotel and first-city flight planning using HotelCard and FlightCard; build public Explore search and ISR detail with clone and report login handling. Use shared selectors/helpers, show field errors, keep forms responsive/readable, add loading/empty/error states, run lint, commit and push."
+How the output was used:
+"Added budget and transport cost CRUD with converted totals, rate date, category/day/group breakdowns; hotel and flight search panels with booking links; and public Explore search/detail with metadata, clone and report actions. Frontend lint passed."
+================================================
+### Member 7 - 2026-12-09 - ITN-14, ITN-16, ITN-18, ITN-25
+Prompt:
+"Fix Batch B follow-up bugs: resolve transport city IDs to names in the budget and public itinerary views, normalize hotel search dates to YYYY-MM-DD, disable browser validation on all Batch B forms, show dates in the transport day selector, and use singular result labels. Run frontend lint and push."
+How the output was used:
+"Added paginated city lookup for the transport labels, date-only hotel parameters, noValidate to all Batch B forms, dated trip-day options, and singular result counts. Frontend lint passed."
+================================================
