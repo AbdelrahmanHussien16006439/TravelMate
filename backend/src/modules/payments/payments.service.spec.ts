@@ -257,7 +257,7 @@ describe('PaymentsService', () => {
       1,
       expect.any(String),
       'REFUND_CREATED',
-      expect.stringContaining('has been created'),
+      expect.stringContaining('has been started'),
       expect.stringContaining('/flight-bookings/'),
     );
     expect(notificationsService.notify).toHaveBeenCalledWith(

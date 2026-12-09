@@ -151,7 +151,7 @@ function CommentItem({ comment, userId, onUpdated, onDeleted }: { comment: BlogC
       <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted">
         <span>{comment.author.name} · {formatDate(comment.date)}</span>
         <span className="ml-auto flex flex-wrap gap-2">
-          <ReportButton targetType="comment" targetId={comment.id} />
+          {!isOwner && <ReportButton targetType="comment" targetId={comment.id} />}
           {isOwner && !editing && <Button type="button" variant="ghost" size="sm" onClick={() => setEditing(true)}>Edit</Button>}
           {isOwner && editing && <Button type="button" size="sm" onClick={() => void save()} loading={busy}>Save</Button>}
           {isOwner && editing && <Button type="button" variant="ghost" size="sm" onClick={() => { setEditing(false); setText(comment.text); setError(null); }}>Cancel</Button>}

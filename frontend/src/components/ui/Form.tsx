@@ -43,6 +43,31 @@ export function Checkbox({ label, className, id, ...rest }: CheckboxProps) {
   );
 }
 
+/**
+ * Makes validation messages read naturally for users. Backend and form checks start messages with the
+ * field name ("pricePerNight must be a positive number", "password: At least 8 characters…");
+ * this shows "Price per night must be a positive number" and "At least 8 characters…".
+ */
+export function humanizeMessage(message: string): string {
+  const labelled = message.match(/^[A-Za-z][\w.]*:\s+([^]+)$/);
+  if (labelled) return capitalize(labelled[1]);
+  const field = message.match(/^([a-z][\w.]*)(\s[^]*)$/);
+  if (field && /[A-Z.]/.test(field[1])) {
+    const name = field[1].split(".").filter((part) => !/^\d+$/.test(part)).pop() ?? field[1];
+    return capitalize(splitWords(name) + splitWords(field[2]));
+  }
+  return capitalize(message);
+}
+
+/** "checkOut" → "check out" for each camelCase word in the text. */
+function splitWords(text: string): string {
+  return text.replace(/\b[a-z]+(?:[A-Z][a-z0-9]*)+\b/g, (word) => word.replace(/([a-z0-9])([A-Z])/g, "$1 $2").toLowerCase());
+}
+
+function capitalize(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
 interface FormFieldProps {
   label: string;
   htmlFor: string;
@@ -64,7 +89,7 @@ export function FormField({ label, htmlFor, error, hint, required, children, cla
       </label>
       {children}
       {error ? (
-        <p className="text-sm text-danger">{error}</p>
+        <p className="text-sm text-danger">{humanizeMessage(error)}</p>
       ) : (
         hint && <p className="text-xs text-muted">{hint}</p>
       )}
@@ -86,11 +111,11 @@ export function FormErrors({ error, fields = [] }: { error: unknown; fields?: st
   return (
     <div role="alert" className="rounded-2xl border border-danger/20 bg-danger-soft px-4 py-3 text-sm font-medium text-danger">
       {messages.length === 1 ? (
-        <p>{messages[0]}</p>
+        <p>{humanizeMessage(messages[0])}</p>
       ) : (
         <ul className="list-disc space-y-1 pl-5">
           {messages.map((m) => (
-            <li key={m}>{m}</li>
+            <li key={m}>{humanizeMessage(m)}</li>
           ))}
         </ul>
       )}

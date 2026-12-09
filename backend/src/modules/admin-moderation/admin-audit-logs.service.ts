@@ -40,6 +40,8 @@ export class AdminAuditLogsService {
 
     return paginate(this.auditLogModel, filter, query.page ?? 1, {
       sort: { createdAt: -1 },
+      // Show who did it (name, email, role) instead of a bare id.
+      populate: { path: 'actorId', select: 'name email role' },
     });
   }
 

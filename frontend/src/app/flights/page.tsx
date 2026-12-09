@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
-import { Badge, Button, Card, EmptyState, ErrorState, Icon, Input, PageHeader, Pagination, Select } from "@/components/ui";
+import { Badge, Button, ButtonLink, Card, EmptyState, ErrorState, Icon, Input, PageHeader, Pagination, Select } from "@/components/ui";
 import { FlightCard } from "@/components/flights/FlightCard";
 import { FlightSearchForm } from "@/components/flights/FlightSearchForm";
 import type { FlightSearchValues, FlightSummary } from "@/components/flights/types";
 import { serverApi } from "@/lib/api/server";
+import { formatDateTime, formatMoney } from "@/lib/format";
 import type { Paginated } from "@/types/api";
 
 export const dynamic = "force-dynamic";
@@ -56,7 +57,7 @@ function SearchFilters({ params }: { params: SearchParams }) {
   return (
     <Card className="p-4 sm:p-5">
       <form action="/flights" method="get" className="space-y-4">
-        {(["from", "to", "departDate", "returnDate", "adults", "children", "infants", "cabinClass"] as const).map((key) => {
+        {(["from", "to", "departDate", "returnDate", "outbound", "adults", "children", "infants", "cabinClass"] as const).map((key) => {
           const fieldValue = value(key);
           return fieldValue ? <input key={key} type="hidden" name={key} value={fieldValue} /> : null;
         })}
@@ -101,6 +102,26 @@ function FlightList({ flights, title, emptyMessage, searchParams }: { flights: F
   );
 }
 
+/** Round trip, step 2: the outbound flight the traveller already chose, with a link to choose again. */
+function ChosenOutbound({ flight, cabinId, changeHref }: { flight: FlightSummary; cabinId: string; changeHref: string }) {
+  const cabin = flight.cabins.find((item) => item.id === cabinId);
+  return (
+    <Card className="flex flex-col gap-4 border-primary/30 bg-primary-soft/40 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <p className="text-xs font-bold uppercase tracking-wider text-accent">Your outbound flight</p>
+        <p className="mt-1 text-lg font-bold">
+          {flight.departureAirport.iataCode} → {flight.arrivalAirport.iataCode} · {flight.airline?.name ?? "Flight"} {flight.flightNumber}
+        </p>
+        <p className="mt-1 text-sm text-muted">
+          Departs {formatDateTime(flight.departureTimeUtc, flight.departureAirport.timezone)}
+          {cabin ? ` · ${cabin.cabinClass.replace("_", " ")} · ${formatMoney(cabin.price)} per passenger` : ""}
+        </p>
+      </div>
+      <ButtonLink href={changeHref} variant="secondary" size="sm">Change outbound flight</ButtonLink>
+    </Card>
+  );
+}
+
 export default async function FlightsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const params = await searchParams;
   const value = (key: string) => first(params[key]);
@@ -108,6 +129,7 @@ export default async function FlightsPage({ searchParams }: { searchParams: Prom
   const to = value("to");
   const departDate = value("departDate");
   const returnDate = value("returnDate");
+  const chosenOutbound = returnDate ? value("outbound") : undefined;
   const initialValues: FlightSearchValues = {
     from,
     to,
@@ -123,6 +145,7 @@ export default async function FlightsPage({ searchParams }: { searchParams: Prom
     to,
     departDate,
     returnDate,
+    outbound: chosenOutbound,
     adults: value("adults"),
     children: value("children"),
     infants: value("infants"),
@@ -162,6 +185,18 @@ export default async function FlightsPage({ searchParams }: { searchParams: Prom
   const outbound = results ? (hasOutbound(results) ? results.outbound : results.data) : [];
   const returnFlights = results && hasOutbound(results) ? results.return : undefined;
 
+  // Round trip: first choose the outbound flight, then a return flight (the outbound stays in the URL).
+  let outboundFlight: FlightSummary | null = null;
+  const [outboundFlightId, outboundCabinId] = (chosenOutbound ?? "").split(":");
+  if (returnFlights && outboundFlightId && outboundCabinId) {
+    outboundFlight = await serverApi.get<FlightSummary>(`/flights/${outboundFlightId}`, { auth: false }).catch(() => null);
+  }
+  const changeOutboundParams = new URLSearchParams();
+  for (const [key, item] of Object.entries(resultSearchParams)) {
+    if (item !== undefined && key !== "outbound" && key !== "page") changeOutboundParams.set(key, item);
+  }
+  const changeOutboundHref = `/flights?${changeOutboundParams.toString()}`;
+
   return (
     <div className="space-y-8">
       <PageHeader eyebrow="Flights" title="Find your next flight" description="Compare routes, schedules and fares from airlines around the world." />
@@ -178,8 +213,16 @@ export default async function FlightsPage({ searchParams }: { searchParams: Prom
       ) : results ? (
         <div className="space-y-8">
           <SearchFilters params={params} />
-          <FlightList flights={outbound} title="Outbound flights" emptyMessage="No outbound flights match this route and these filters. Try a different date or widen the price range." searchParams={resultSearchParams} />
-          {returnFlights && <FlightList flights={returnFlights} title="Return flights" emptyMessage="No return flights match this route and these filters. Try a different return date." searchParams={resultSearchParams} />}
+          {!returnFlights ? (
+            <FlightList flights={outbound} title="Outbound flights" emptyMessage="No outbound flights match this route and these filters. Try a different date or widen the price range." searchParams={resultSearchParams} />
+          ) : outboundFlight ? (
+            <>
+              <ChosenOutbound flight={outboundFlight} cabinId={outboundCabinId} changeHref={changeOutboundHref} />
+              <FlightList flights={returnFlights} title="Step 2 of 2: choose your return flight" emptyMessage="No return flights match this route and these filters. Try a different return date." searchParams={resultSearchParams} />
+            </>
+          ) : (
+            <FlightList flights={outbound} title="Step 1 of 2: choose your outbound flight" emptyMessage="No outbound flights match this route and these filters. Try a different date or widen the price range." searchParams={resultSearchParams} />
+          )}
           <Pagination page={results.page} totalPages={results.totalPages} basePath="/flights" searchParams={params} />
         </div>
       ) : null}

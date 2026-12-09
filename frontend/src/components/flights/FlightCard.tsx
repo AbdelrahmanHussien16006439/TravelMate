@@ -62,7 +62,7 @@ export function FlightCard({
           {cheapest && (
             <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-border pt-4 text-sm text-muted">
               <span>{cabinName(cheapest.cabinClass)}</span>
-              <span className="inline-flex items-center gap-1"><Icon name="ticket" className="h-4 w-4" />{cheapest.seatsRemaining} seats left</span>
+              <span className="inline-flex items-center gap-1"><Icon name="ticket" className="h-4 w-4" />{cheapest.seatsRemaining} seat{cheapest.seatsRemaining === 1 ? "" : "s"} left</span>
               <span>{cheapest.freeBags} free bag{cheapest.freeBags === 1 ? "" : "s"}</span>
             </div>
           )}

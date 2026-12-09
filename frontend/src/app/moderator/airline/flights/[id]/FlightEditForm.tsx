@@ -54,7 +54,8 @@ export function FlightEditForm({ flight }: { flight: FlightDetails }) {
     try {
       await api.patch(`/flights/${flight.id}/cabins/${cabin.id}`, body);
       setCabins((current) => current.map((item) => item.id === cabin.id ? { ...item, seatsInput: "" } : item));
-      toast.success(`${cabin.cabinClass.replace(/_/g, " ")} cabin updated`);
+      const cabinName = cabin.cabinClass.replace(/_/g, " ");
+      toast.success(`${cabinName.charAt(0).toUpperCase()}${cabinName.slice(1)} cabin updated`);
       router.refresh();
     } catch (cause) {
       setCabinError((current) => ({ ...current, [cabin.id]: cause }));
@@ -93,7 +94,7 @@ export function FlightEditForm({ flight }: { flight: FlightDetails }) {
           return (
             <Card key={cabin.id}>
               <div className="flex flex-wrap items-start justify-between gap-3">
-                <div><h3 className="text-lg font-bold">{cabin.cabinClass.replace(/_/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase())}</h3><p className="mt-1 text-sm text-muted">Currently {cabin.seatsRemaining} seats left · {cabin.freeBags} free bags · {cabin.maxBagWeightKg} kg max per bag</p></div>
+                <div><h3 className="text-lg font-bold">{cabin.cabinClass.replace(/_/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase())}</h3><p className="mt-1 text-sm text-muted">Currently {cabin.seatsRemaining} seat{cabin.seatsRemaining === 1 ? "" : "s"} left · {cabin.freeBags} free bag{cabin.freeBags === 1 ? "" : "s"} · {cabin.maxBagWeightKg} kg max per bag</p></div>
               </div>
               <form onSubmit={(event) => { event.preventDefault(); void saveCabin(cabin); }} noValidate className="mt-5 space-y-4">
                 <FormErrors error={error} fields={["price", "totalSeats"]} />

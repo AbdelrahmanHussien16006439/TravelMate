@@ -3,6 +3,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { Badge, Button, ButtonLink, Card, EmptyState, ErrorState, Icon, Input, PageHeader } from "@/components/ui";
 import type { HotelReference } from "@/components/hotels/types";
+import { ReviewList } from "@/components/reviews/ReviewList";
 import { ApiError, serverApi } from "@/lib/api/server";
 import { errorMessages } from "@/lib/api/errors";
 import { formatDate, formatMoney } from "@/lib/format";
@@ -96,6 +97,7 @@ export default async function HotelDetailsPage({
   const hotel = await getHotel(id);
   const checkIn = first(queryParams.checkIn) ?? "";
   const checkOut = first(queryParams.checkOut) ?? "";
+  const reviewPage = Math.max(1, Number.parseInt(first(queryParams.page) ?? "1", 10) || 1);
 
   let rooms: AvailableRoom[] | null = null;
   let roomsError: string | null = null;
@@ -233,10 +235,13 @@ export default async function HotelDetailsPage({
           <p className="text-xs font-bold uppercase tracking-wider text-accent">Guest feedback</p>
           <h2 id="reviews-heading" className="mt-1 text-2xl font-extrabold">Reviews</h2>
         </div>
-        <Card className="mt-4">
-          {/* TODO: Replace this placeholder with Member 6's ReviewList when it is available. */}
-          <p className="text-sm text-muted">Guest reviews will appear here.</p>
-        </Card>
+        <div className="mt-4">
+          <ReviewList
+            hotelId={id}
+            page={reviewPage}
+            searchParams={{ checkIn: checkIn || undefined, checkOut: checkOut || undefined }}
+          />
+        </div>
       </section>
     </div>
   );

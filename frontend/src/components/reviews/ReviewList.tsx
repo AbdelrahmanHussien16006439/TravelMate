@@ -16,7 +16,16 @@ interface ReviewPage extends Paginated<Review> {
   ratingsCount: number;
 }
 
-export async function ReviewList({ hotelId, page = 1 }: { hotelId: string; page?: number }) {
+/** searchParams: other query values on the page (e.g. checkIn/checkOut) that pagination links must keep. */
+export async function ReviewList({
+  hotelId,
+  page = 1,
+  searchParams = {},
+}: {
+  hotelId: string;
+  page?: number;
+  searchParams?: Record<string, string | undefined>;
+}) {
   let result: ReviewPage;
   try {
     result = await serverApi.get<ReviewPage>(`/hotels/${hotelId}/reviews`, {
@@ -59,7 +68,7 @@ export async function ReviewList({ hotelId, page = 1 }: { hotelId: string; page?
           ))}
         </div>
       )}
-      <Pagination page={result.page} totalPages={result.totalPages} basePath={`/hotels/${hotelId}`} searchParams={{ page: String(page) }} />
+      <Pagination page={result.page} totalPages={result.totalPages} basePath={`/hotels/${hotelId}`} searchParams={searchParams} />
     </div>
   );
 }

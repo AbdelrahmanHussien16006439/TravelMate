@@ -58,6 +58,7 @@ describe('BlogService author posts (BLG-12 visibility)', () => {
           author: { id: authorId.toString(), name: 'Author' },
           date: new Date('2026-01-01T00:00:00Z'),
           excerpt: 'Story excerpt',
+          coverImageUrl: null,
           likesCount: 3,
           commentsCount: 2,
         },

@@ -1,6 +1,7 @@
 "use client";
 
-// TODO: Replace with Member 5's AirportSelect once components/reference is merged.
+// Searchable airport combobox for flight forms. Kept instead of the shared AirportSelect because flights
+// need excludeAirportId (departure and arrival must differ) and a disabled state for locked flights.
 import { useEffect, useId, useState } from "react";
 import { api } from "@/lib/api/client";
 import { errorMessages } from "@/lib/api/errors";

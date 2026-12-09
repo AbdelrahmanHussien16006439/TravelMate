@@ -1,12 +1,12 @@
 "use client";
 
 // Edit name, phone and preferred currency (ACC-09). The backend checks that the currency is supported.
-// ⏳ Member 5: replace the currency text box with <CurrencySelect> once components/reference exists.
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { api } from "@/lib/api/client";
 import { useAuth } from "@/lib/auth/AuthProvider";
 import { Button, FormErrors, FormField, Input, fieldError } from "@/components/ui";
+import { CurrencySelect } from "@/components/reference";
 import { useToast } from "@/components/ui/Toast";
 import type { Profile } from "./page";
 
@@ -51,14 +51,14 @@ export function ProfileForm({ profile }: { profile: Profile }) {
       <FormField label="Phone number" htmlFor="phone" hint="Optional, e.g. +20 100 123 4567" error={fieldError(error, "phone")}>
         <Input id="phone" type="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
       </FormField>
-      <FormField
+      <CurrencySelect
         label="Preferred currency"
-        htmlFor="currency"
-        hint="3-letter code like USD, EUR or EGP — used for itinerary budgets."
+        name="preferredCurrency"
+        value={currency}
+        onChange={setCurrency}
         error={fieldError(error, "preferredCurrency") ?? fieldError(error, "currency")}
-      >
-        <Input id="currency" maxLength={3} className="uppercase" value={currency} onChange={(e) => setCurrency(e.target.value.toUpperCase())} />
-      </FormField>
+      />
+      <p className="-mt-2 text-xs text-muted">Used to show itinerary budgets in your currency.</p>
       <div className="flex justify-end">
         <Button type="submit" loading={busy} disabled={!changed}>
           Save changes

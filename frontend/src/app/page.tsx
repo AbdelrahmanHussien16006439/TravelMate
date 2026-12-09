@@ -13,6 +13,7 @@ import type { Paginated } from "@/types/api";
 export const revalidate = 300;
 
 interface CityRow {
+  _id: string;
   cityId: string;
   name: string;
   countryId: { name: string } | string;
@@ -48,6 +49,7 @@ export default async function HomePage() {
   ]);
 
   const cities: CityOption[] = cityPage.data.map((c) => ({
+    id: c._id,
     code: c.cityId,
     name: c.name,
     country: typeof c.countryId === "object" ? c.countryId.name : "",
@@ -111,7 +113,7 @@ export default async function HomePage() {
               return (
                 <Link
                   key={city.code}
-                  href={`/hotels?cityId=${encodeURIComponent(city.code)}`}
+                  href={`/hotels?cityId=${encodeURIComponent(city.id)}`}
                   className={`group relative flex overflow-hidden rounded-2xl bg-navy text-white shadow-sm ${
                     big ? "col-span-2 row-span-2 min-h-80 lg:min-h-[28rem]" : wide ? "col-span-2 min-h-48 lg:min-h-52" : "min-h-48 lg:min-h-52"
                   }`}

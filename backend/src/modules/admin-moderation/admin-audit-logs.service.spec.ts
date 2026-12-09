@@ -15,6 +15,7 @@ function makeService(rows: unknown[] = [], total = rows.length) {
     sort: jest.fn().mockReturnThis(),
     skip: jest.fn().mockReturnThis(),
     limit: jest.fn().mockReturnThis(),
+    populate: jest.fn().mockReturnThis(),
     exec: jest.fn().mockResolvedValue(rows),
   };
   const auditLogModel: any = {

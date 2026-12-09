@@ -73,19 +73,40 @@ function tierLabel(tiers: CancellationTier[], index: number): string {
   return `${tier.daysBefore}–${upper} days before`;
 }
 
-function bookingHref(flight: FlightDetails, cabinId: string, params: SearchParams): string {
-  const query = new URLSearchParams({
-    outbound: `${flight.id}:${cabinId}`,
+/**
+ * Where a cabin's button leads:
+ * - one way: straight to booking;
+ * - round trip, choosing the outbound flight: back to the results to pick a return flight (outbound kept in the URL);
+ * - round trip, choosing the return flight: booking with both flights.
+ */
+function cabinAction(flight: FlightDetails, cabinId: string, params: SearchParams): { href: string; label: string } {
+  const selected = `${flight.id}:${cabinId}`;
+  const passengers = {
     adults: first(params.adults) ?? "1",
     children: first(params.children) ?? "0",
     infants: first(params.infants) ?? "0",
-  });
-  return `/book/flight?${query.toString()}`;
+  };
+  const chosenOutbound = first(params.outbound);
+  if (chosenOutbound) {
+    const query = new URLSearchParams({ outbound: chosenOutbound, return: selected, ...passengers });
+    return { href: `/book/flight?${query.toString()}`, label: "Book round trip" };
+  }
+  if (first(params.returnDate)) {
+    const query = new URLSearchParams();
+    for (const key of ["from", "to", "departDate", "returnDate", "adults", "children", "infants", "cabinClass"]) {
+      const value = first(params[key]);
+      if (value !== undefined) query.set(key, value);
+    }
+    query.set("outbound", selected);
+    return { href: `/flights?${query.toString()}`, label: "Select, then choose return" };
+  }
+  const query = new URLSearchParams({ outbound: selected, ...passengers });
+  return { href: `/book/flight?${query.toString()}`, label: "Book this cabin" };
 }
 
 function resultsHref(params: SearchParams): string {
   const query = new URLSearchParams();
-  for (const key of ["from", "to", "departDate", "returnDate", "adults", "children", "infants", "cabinClass", "minPrice", "maxPrice", "sortBy", "page"]) {
+  for (const key of ["from", "to", "departDate", "returnDate", "outbound", "adults", "children", "infants", "cabinClass", "minPrice", "maxPrice", "sortBy", "page"]) {
     const value = first(params[key]);
     if (value !== undefined) query.set(key, value);
   }
@@ -178,7 +199,7 @@ export default async function FlightDetailsPage({
                       <h3 className="text-xl font-bold">{cabinLabel}</h3>
                       <p className="mt-1 text-2xl font-extrabold text-primary">{formatMoney(cabin.price)} <span className="text-sm font-medium text-muted">per passenger</span></p>
                     </div>
-                    <Badge tone={unavailable ? "gray" : "green"}>{unavailable ? "Unavailable" : `${cabin.seatsRemaining} seats left`}</Badge>
+                    <Badge tone={unavailable ? "gray" : "green"}>{unavailable ? "Unavailable" : `${cabin.seatsRemaining} seat${cabin.seatsRemaining === 1 ? "" : "s"} left`}</Badge>
                   </div>
                   <dl className="mt-5 grid grid-cols-2 gap-3 border-t border-border pt-4 text-sm">
                     <div><dt className="text-muted">Seats left</dt><dd className="mt-1 font-semibold">{cabin.seatsRemaining}</dd></div>
@@ -188,7 +209,7 @@ export default async function FlightDetailsPage({
                   {unavailable ? (
                     <Button className="mt-5 w-full" variant="secondary" disabled>{flight.status === "cancelled" ? "Flight cancelled" : flight.status !== "scheduled" ? "Flight has departed" : "No seats available"}</Button>
                   ) : (
-                    <ButtonLink className="mt-5 w-full" variant="accent" href={bookingHref(flight, cabin.id, queryParams)}>Book this cabin</ButtonLink>
+                    <ButtonLink className="mt-5 w-full" variant="accent" href={cabinAction(flight, cabin.id, queryParams).href}>{cabinAction(flight, cabin.id, queryParams).label}</ButtonLink>
                   )}
                 </Card>
               );
