@@ -11,6 +11,8 @@ import {
 import { PublicItineraryActions } from "@/components/itineraries/PublicItineraryActions";
 import { ApiError, serverApi } from "@/lib/api/server";
 import { formatDate, formatMoney } from "@/lib/format";
+import type { Paginated } from "@/types/api";
+import type { ReferenceOption } from "@/components/reference";
 import type { Activity, Itinerary } from "@/components/itineraries/types";
 
 export const revalidate = 60;
@@ -66,6 +68,8 @@ export default async function PublicItineraryPage({
     );
   }
 
+  const cityNames = await loadCityNameMap().catch(() => ({}));
+
   const countries = itinerary.countryIds
     .map((country) => (typeof country === "string" ? country : country.name))
     .join(", ");
@@ -99,7 +103,7 @@ export default async function PublicItineraryPage({
                   <p className="text-xs font-bold uppercase tracking-wide text-accent">
                     Day {day.dayNumber} · {formatDate(day.date)}
                   </p>
-                  <h2 className="mt-1 text-xl font-bold">{cityName(day.cityId)}</h2>
+                  <h2 className="mt-1 text-xl font-bold">{cityName(day.cityId, cityNames)}</h2>
                   {day.notes && (
                     <p className="mt-2 whitespace-pre-wrap text-sm text-muted">{day.notes}</p>
                   )}
@@ -155,7 +159,7 @@ export default async function PublicItineraryPage({
             {itinerary.transportCosts.map((cost) => (
               <li key={cost._id} className="flex flex-wrap justify-between gap-2 text-sm">
                 <span>
-                  Day {itinerary.days.find((day) => day._id === cost.dayId)?.dayNumber ?? "—"}: {cost.mode}, {cityName(cost.fromCityId)} to {cityName(cost.toCityId)}
+                  Day {itinerary.days.find((day) => day._id === cost.dayId)?.dayNumber ?? "—"}: {cost.mode}, {cityName(cost.fromCityId, cityNames)} to {cityName(cost.toCityId, cityNames)}
                 </span>
                 <span className="font-semibold">{formatMoney(cost.amount, cost.currency)}</span>
               </li>
@@ -199,8 +203,44 @@ function PublicActivity({ activity }: { activity: Activity }) {
   );
 }
 
-function cityName(city: Itinerary["days"][number]["cityId"] | Itinerary["transportCosts"][number]["fromCityId"]): string {
-  if (typeof city === "string") return city;
+async function loadCityNameMap(): Promise<Record<string, string>> {
+  const firstPage = await serverApi.get<Paginated<ReferenceOption>>("/cities", {
+    auth: false,
+    revalidate: 60,
+    query: { page: 1 },
+  });
+  const pageNumbers = Array.from(
+    { length: Math.max(0, firstPage.totalPages - 1) },
+    (_, index) => index + 2,
+  );
+  const otherPages = await Promise.all(
+    pageNumbers.map((page) =>
+      serverApi.get<Paginated<ReferenceOption>>("/cities", {
+        auth: false,
+        revalidate: 60,
+        query: { page },
+      }),
+    ),
+  );
+  const cities = [...firstPage.data, ...otherPages.flatMap((page) => page.data)];
+
+  return Object.fromEntries(
+    cities.flatMap((city) => [
+      [city._id, city.name],
+      ...(typeof city.cityId === "string" ? [[city.cityId, city.name] as const] : []),
+    ]),
+  );
+}
+
+function cityName(
+  city: Itinerary["days"][number]["cityId"] | Itinerary["transportCosts"][number]["fromCityId"],
+  names: Record<string, string>,
+): string {
+  if (typeof city === "string") return names[city] ?? city;
   const referenceCityId = "cityId" in city ? city.cityId : undefined;
-  return city.name ?? referenceCityId ?? city._id ?? "City";
+  if (city.name) return city.name;
+  if (referenceCityId && typeof referenceCityId === "string") {
+    return names[referenceCityId] ?? referenceCityId;
+  }
+  return names[city._id ?? ""] ?? city._id ?? "City";
 }

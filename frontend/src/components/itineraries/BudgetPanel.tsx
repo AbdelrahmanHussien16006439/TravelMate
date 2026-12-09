@@ -18,7 +18,38 @@ import {
 import { ConfirmDialog } from "@/components/ui/Modal";
 import { api } from "@/lib/api/client";
 import { formatDate, formatMoney } from "@/lib/format";
+import type { Paginated } from "@/types/api";
+import type { ReferenceOption } from "@/components/reference";
 import type { Itinerary, ItineraryDay, BudgetEntry, TransportCost } from "./types";
+
+let cityNameRequest: Promise<Record<string, string>> | null = null;
+
+function loadCityNameMap(): Promise<Record<string, string>> {
+  cityNameRequest ??= (async () => {
+    const firstPage = await api.get<Paginated<ReferenceOption>>("/cities", {
+      query: { page: 1 },
+    });
+    const pageNumbers = Array.from(
+      { length: Math.max(0, firstPage.totalPages - 1) },
+      (_, index) => index + 2,
+    );
+    const otherPages = await Promise.all(
+      pageNumbers.map((page) =>
+        api.get<Paginated<ReferenceOption>>("/cities", { query: { page } }),
+      ),
+    );
+    const cities = [...firstPage.data, ...otherPages.flatMap((page) => page.data)];
+
+    return Object.fromEntries(
+      cities.flatMap((city) => [
+        [city._id, city.name],
+        ...(typeof city.cityId === "string" ? [[city.cityId, city.name] as const] : []),
+      ]),
+    );
+  })();
+
+  return cityNameRequest;
+}
 
 interface BudgetSummary {
   currency: string;
@@ -55,6 +86,23 @@ export function BudgetPanel({
   const [addingTransport, setAddingTransport] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<DeleteTarget>(null);
   const [deleteError, setDeleteError] = useState<unknown>(null);
+  const [cityNames, setCityNames] = useState<Record<string, string>>({});
+  const [cityNamesError, setCityNamesError] = useState<unknown>(null);
+
+  useEffect(() => {
+    let active = true;
+    loadCityNameMap()
+      .then((names) => {
+        if (active) setCityNames(names);
+      })
+      .catch((cause: unknown) => {
+        if (active) setCityNamesError(cause);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -284,6 +332,11 @@ export function BudgetPanel({
             </Button>
           )}
         </div>
+        {cityNamesError ? (
+          <p role="alert" className="mb-3 text-sm text-danger">
+            City names could not be loaded: {errorMessage(cityNamesError)}
+          </p>
+        ) : null}
         {addingTransport && (
           <TransportForm
             days={itinerary.days}
@@ -307,7 +360,7 @@ export function BudgetPanel({
                     <div>
                       <p className="font-semibold">{cost.mode}</p>
                       <p className="text-sm text-muted">
-                        {cityLabel(cost.fromCityId)} to {cityLabel(cost.toCityId)} · Day {dayNumber(itinerary.days, cost.dayId)}
+                        {cityLabel(cost.fromCityId, cityNames)} to {cityLabel(cost.toCityId, cityNames)} · Day {dayNumber(itinerary.days, cost.dayId)}
                       </p>
                     </div>
                     <div className="flex items-center gap-3">
@@ -359,7 +412,7 @@ export function BudgetPanel({
 
 type BudgetEntryPayload = {
   category: string;
-  amount: number;
+  amount?: number;
   currency: string;
   note?: string;
 };
@@ -368,7 +421,7 @@ type TransportPayload = {
   mode: string;
   fromCityId: string;
   toCityId: string;
-  amount: number;
+  amount?: number;
   currency: string;
   dayId: string;
 };
@@ -472,7 +525,12 @@ function BudgetEntryForm({
     setBusy(true);
 
     try {
-      await onSave({ category, amount: Number(amount), currency, note: note || undefined });
+      await onSave({
+        category,
+        amount: amount.trim() ? Number(amount) : undefined,
+        currency,
+        note: note || undefined,
+      });
     } catch (cause) {
       setError(cause);
     } finally {
@@ -481,7 +539,7 @@ function BudgetEntryForm({
   }
 
   return (
-    <form onSubmit={submit} className="grid gap-3 rounded-xl bg-background p-3 sm:grid-cols-2">
+    <form noValidate onSubmit={submit} className="grid gap-3 rounded-xl bg-background p-3 sm:grid-cols-2">
       <FormField label="Category" htmlFor="budget-category" error={fieldError(error, "category")}>
         <Select
           id="budget-category"
@@ -556,7 +614,14 @@ function TransportForm({
     setBusy(true);
 
     try {
-      await onSave({ mode, fromCityId, toCityId, dayId, amount: Number(amount), currency });
+      await onSave({
+        mode,
+        fromCityId,
+        toCityId,
+        dayId,
+        amount: amount.trim() ? Number(amount) : undefined,
+        currency,
+      });
     } catch (cause) {
       setError(cause);
     } finally {
@@ -565,13 +630,17 @@ function TransportForm({
   }
 
   return (
-    <form onSubmit={submit} className="grid gap-3 rounded-xl bg-background p-4 sm:grid-cols-2">
+    <form noValidate onSubmit={submit} className="grid gap-3 rounded-xl bg-background p-4 sm:grid-cols-2">
       <FormField label="Transport mode" htmlFor="transport-mode" required error={fieldError(error, "mode")}>
         <Input id="transport-mode" value={mode} onChange={(event) => setMode(event.target.value)} required />
       </FormField>
       <FormField label="Trip day" htmlFor="transport-day" required error={fieldError(error, "dayId")}>
         <Select id="transport-day" value={dayId} onChange={(event) => setDayId(event.target.value)}>
-          {days.map((day) => <option key={day._id} value={day._id}>Day {day.dayNumber}</option>)}
+          {days.map((day) => (
+            <option key={day._id} value={day._id}>
+              Day {day.dayNumber} · {formatDate(day.date)}
+            </option>
+          ))}
         </Select>
       </FormField>
       <CitySelect
@@ -629,9 +698,10 @@ function referenceId(value: TransportCost["fromCityId"] | undefined): string {
   return typeof value === "string" ? value : value._id ?? "";
 }
 
-function cityLabel(value: TransportCost["fromCityId"]): string {
-  if (typeof value === "string") return value;
-  return value.name ?? value.cityId ?? value._id ?? "City";
+function cityLabel(value: TransportCost["fromCityId"], names: Record<string, string>): string {
+  const id = referenceId(value);
+  if (typeof value !== "string" && value.name) return value.name;
+  return names[id] ?? id;
 }
 
 function dayNumber(days: ItineraryDay[], dayId: string): number | string {

@@ -126,6 +126,7 @@ export function TravelPlanner({ itinerary }: { itinerary: Itinerary }) {
         ) : (
           <>
             <form
+              noValidate
               onSubmit={(event) => {
                 event.preventDefault();
                 void searchHotels();
@@ -205,7 +206,7 @@ export function TravelPlanner({ itinerary }: { itinerary: Itinerary }) {
               <div className="mt-6 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="font-bold">Available stays</h3>
-                  <Badge tone="blue">{hotelResults.total} results</Badge>
+                  <Badge tone="blue">{resultLabel(hotelResults.total)}</Badge>
                 </div>
                 {hotelResults.data.length ? (
                   <>
@@ -214,18 +215,21 @@ export function TravelPlanner({ itinerary }: { itinerary: Itinerary }) {
                         const group = itinerary.cityGroups[Number(groupIndex)];
                         const firstDate = itinerary.days[group.fromDay - 1]?.date;
                         const lastDate = itinerary.days[group.toDay - 1]?.date;
-                        const checkOut = lastDate ? addCalendarDays(lastDate, 1) : undefined;
+                        const checkIn = firstDate?.slice(0, 10);
+                        const checkOut = lastDate
+                          ? addCalendarDays(lastDate.slice(0, 10), 1)
+                          : undefined;
                         const hotelId = hotel._id ?? hotel.id;
                         const bookingQuery = new URLSearchParams({
                           hotelId: hotelId ?? "",
-                          checkIn: firstDate ?? "",
+                          checkIn: checkIn ?? "",
                           checkOut: checkOut ?? "",
                         });
                         return (
                           <div key={hotelId} className="space-y-2">
                             <HotelCard
                               hotel={hotel}
-                              checkIn={firstDate}
+                              checkIn={checkIn}
                               checkOut={checkOut}
                             />
                             {hotelId && (
@@ -287,6 +291,7 @@ export function TravelPlanner({ itinerary }: { itinerary: Itinerary }) {
         ) : (
           <>
             <form
+              noValidate
               id="flight-search-form"
               onSubmit={(event) => {
                 event.preventDefault();
@@ -326,7 +331,7 @@ export function TravelPlanner({ itinerary }: { itinerary: Itinerary }) {
               <div className="mt-6 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="font-bold">Outbound flights</h3>
-                  <Badge tone="blue">{flightResults.total} results</Badge>
+                  <Badge tone="blue">{resultLabel(flightResults.total)}</Badge>
                 </div>
                 {outboundFlights.length ? (
                   <>
@@ -436,6 +441,10 @@ function ResultPagination({
 
 function cityName(city: Itinerary["cityGroups"][number]["cityId"]): string {
   return typeof city === "string" ? city : city.name;
+}
+
+function resultLabel(total: number): string {
+  return `${total} ${total === 1 ? "result" : "results"}`;
 }
 
 function addCalendarDays(value: string, count: number): string {

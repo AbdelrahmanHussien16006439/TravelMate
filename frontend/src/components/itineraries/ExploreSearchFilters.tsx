@@ -23,7 +23,7 @@ export function ExploreSearchFilters({
   const [cityId, setCityId] = useState(initialValues.cityId ?? "");
 
   return (
-    <form action="/explore" method="get" className="space-y-4">
+    <form noValidate action="/explore" method="get" className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5 lg:items-end">
         <FormField label="Search" htmlFor="explore-query" error={fieldErrors?.q}>
           <Input

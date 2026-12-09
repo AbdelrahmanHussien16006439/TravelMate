@@ -104,7 +104,9 @@ export default async function ExplorePage({
               <h2 id="explore-results-title" className="text-2xl font-extrabold">
                 Public itineraries
               </h2>
-              <p className="text-sm text-muted">{results.total} results</p>
+              <p className="text-sm text-muted">
+                {results.total} {results.total === 1 ? "result" : "results"}
+              </p>
             </div>
           </div>
           {results.data.length ? (
