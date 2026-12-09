@@ -1,9 +1,9 @@
 import { notFound } from "next/navigation";
 import { CommentsSection } from "@/components/blog/CommentsSection";
 import { LikeButton } from "@/components/blog/LikeButton";
+import { PostActions } from "@/components/blog/PostActions";
 import { PostDetail } from "@/components/blog/PostDetail";
 import type { BlogPost } from "@/components/blog/types";
-import { ReportButton } from "@/components/reports";
 import { ApiError, serverApi } from "@/lib/api/server";
 
 export const revalidate = 60;
@@ -41,7 +41,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ id: s
       <PostDetail post={post} />
       <div className="flex flex-wrap items-center gap-3 border-y border-border py-5">
         <LikeButton postId={post.id} initialLikesCount={post.likesCount} initialLikedByMe={post.likedByMe} />
-        <ReportButton targetType="post" targetId={post.id} />
+        <PostActions postId={post.id} authorId={post.author.id} />
       </div>
       <CommentsSection postId={post.id} initialComments={post.comments} />
     </div>
