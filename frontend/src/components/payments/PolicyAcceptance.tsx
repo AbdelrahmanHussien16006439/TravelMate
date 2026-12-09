@@ -6,6 +6,19 @@ import { Button, Card, Checkbox, ErrorState, FormErrors, LoadingState } from "@/
 import { formatMoney } from "@/lib/format";
 import type { BookingPolicies, BookingType } from "./types";
 
+const policyLabels: Record<string, string> = {
+  checkInTime: "Check-in time",
+  checkOutTime: "Check-out time",
+};
+
+function policyLabel(key: string): string {
+  const knownLabel = policyLabels[key];
+  if (knownLabel) return knownLabel;
+
+  const words = key.replace(/([a-z0-9])([A-Z])/g, "$1 $2");
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
 function PolicyRows({ policies }: { policies: BookingPolicies }) {
   const cancellationTiers = policies.cancellationTiers ?? [];
   const baggage = policies.baggagePolicy;
@@ -41,7 +54,7 @@ function PolicyRows({ policies }: { policies: BookingPolicies }) {
       {additional.map(([key, value]) => (
         <p key={key} className="text-muted">
           <span className="font-semibold text-foreground">
-            {key.replace(/([A-Z])/g, " $1")}:
+            {policyLabel(key)}:
           </span>{" "}
           {String(value)}
         </p>

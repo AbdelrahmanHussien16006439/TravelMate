@@ -1529,6 +1529,15 @@ Prompt:
 How the output was used:
 "Fixed the frontend TypeScript build, payment retry and duplicate payment creation, segment fare totals, field errors, loading states, page metadata and booking wording. Lint, production build and payment service tests passed. Full card testing remains pending because the configured MongoDB connection reset during the local run."
 ================================================
+================================================
+### Member 4 - 2026-12-09 - FLT-25, PAY-03, FLT-23, FLT-26, FLT-29
+Student: Member 4
+Tool: ChatGPT / Codex
+Related Requirements: FLT-25, PAY-03, FLT-23, FLT-26, FLT-29
+Prompt:
+"Implement Member 4 Batch B on feature/FE-PAY-02-my-flight-bookings: add the upcoming/past/cancelled flight booking list and booking details with passenger, segment, payment, refund, refund preview, cancellation confirmation and e-ticket download; build the airline moderator flight booking list with filters and CSV export; fix e-ticket airport codes to use IATA codes. Also show required passenger field messages after empty submission and show the adult message only when no adult is present. Use the shared UI/API and Next.js 16 conventions, run frontend lint/build and backend build/tests, commit and push after pulling develop."
+How the output was used:
+"Implemented the flight booking list/details and moderator booking filters/export, changed e-ticket PDF routes to IATA codes, and fixed empty passenger form messages. Frontend lint/build and backend build/service tests passed."
 
 ### Member 6 - 2026-12-09 - HTL-16, HTL-18, PAY-01
 Student: Member 6
@@ -1538,4 +1547,14 @@ Prompt:
 "Complete the hotel booking payment step on feature/FE-HTL-16-book-hotel using Member 4's shared hold countdown, policy acceptance and Stripe checkout. Confirm the actual POST /hotel-bookings identifier, handle expired holds, preserve the summary, route paid bookings to the hotel success page, run frontend lint/build, and push the finished changes."
 How the output was used:
 "Replaced the local hotel hold timer and payment placeholder with HoldCountdown, PolicyAcceptance and StripeCheckout. Used the backend response's id for policy and payment requests, hid payment after hold expiry, and routed successful payment confirmation to the booking success page."
+================================================
+================================================
+### Member 4 - 2026-12-09 - FLT-23, FLT-24, PAY-01
+Student: Member 4
+Tool: ChatGPT / Codex
+Related Requirements: FLT-23, FLT-24, PAY-01
+Prompt:
+"Fix the flight booking details crash caused by rendering payment.createdAt when the API does not provide it. Check every date formatter in the flight booking details page and related components against the NestJS response and guard missing or invalid dates. Correct payment/refund response types. Improve shared hotel policy labels so check-in/check-out times read naturally and camelCase keys receive readable fallback labels. Run frontend lint/build and backend build, commit and push on feature/FE-PAY-02-my-flight-bookings."
+How the output was used:
+"Removed the unsupported payment timestamp, guarded optional or invalid booking, flight and passenger dates, aligned the detail types with the payments helper response, and added clear policy labels with a camelCase fallback."
 ================================================
