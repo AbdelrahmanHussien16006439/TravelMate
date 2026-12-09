@@ -9,7 +9,7 @@ import { serverApi } from "@/lib/api/server";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = { title: { absolute: "Book a hotel" } };
+export const metadata: Metadata = { title: "Book a hotel" };
 
 interface HotelSummary {
   _id: string;

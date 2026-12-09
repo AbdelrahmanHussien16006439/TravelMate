@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { ButtonLink, Card, ErrorState, Icon, PageHeader } from "@/components/ui";
 
-export const metadata: Metadata = { title: { absolute: "Hotel booking confirmed" } };
+export const metadata: Metadata = { title: "Hotel booking confirmed" };
 
 export default async function HotelBookingSuccessPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const params = await searchParams;
