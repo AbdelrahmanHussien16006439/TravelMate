@@ -38,6 +38,7 @@ interface PublicPostSummary {
   author: { id: Types.ObjectId; name: string };
   date: Date;
   excerpt: string;
+  coverImage?: string | PostImage;
   likesCount: number;
   commentsCount: number;
 }
@@ -137,6 +138,9 @@ export class BlogService {
                 author: { id: '$author._id', name: '$author.name' },
                 date: { $ifNull: ['$publishedAt', '$createdAt'] },
                 excerpt: { $substrCP: ['$body', 0, 200] },
+                coverImage: {
+                  $arrayElemAt: [{ $ifNull: ['$images', []] }, 0],
+                },
                 likesCount: 1,
                 commentsCount: 1,
               },
@@ -156,6 +160,10 @@ export class BlogService {
       author: { id: post.author.id.toString(), name: post.author.name },
       date: post.date,
       excerpt: post.excerpt,
+      coverImageUrl:
+        typeof post.coverImage === 'string'
+          ? post.coverImage
+          : (post.coverImage?.url ?? null),
       likesCount: post.likesCount,
       commentsCount: post.commentsCount,
     }));

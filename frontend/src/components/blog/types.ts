@@ -4,6 +4,7 @@ export interface BlogPostSummary {
   author: { id: string; name: string };
   date: string;
   excerpt: string;
+  coverImageUrl?: string | null;
   likesCount: number;
   commentsCount: number;
 }
