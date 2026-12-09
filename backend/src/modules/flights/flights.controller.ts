@@ -16,6 +16,7 @@ import {
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
+  ApiForbiddenResponse,
   ApiTags,
 } from '@nestjs/swagger';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
@@ -32,11 +33,24 @@ import { SearchFlightsDto } from './dto/search-flights.dto';
 import { UpdateFlightDto } from './dto/update-flight.dto';
 import { UpdateCabinDto } from './dto/update-cabin.dto';
 import { FlightsService } from './flights.service';
+import { ListMyFlightsQueryDto } from './dto/list-my-flights-query.dto';
 
 @ApiTags('flights')
 @Controller('flights')
 export class FlightsController {
   constructor(private readonly flightsService: FlightsService) {}
+
+  @Get('mine')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.AIRLINE_MODERATOR)
+  @ApiCookieAuth('access_token')
+  @ApiOperation({ summary: 'List my airline flights (paginated)' })
+  @ApiOkResponse({ description: 'Paginated flights for the authenticated moderator airline' })
+  @ApiBadRequestResponse({ description: 'Invalid page or flight status' })
+  @ApiForbiddenResponse({ description: 'Airline moderator role required' })
+  findMine(@Query() query: ListMyFlightsQueryDto, @CurrentUser() user: JwtUser) {
+    return this.flightsService.findMine(query, user);
+  }
 
   @Post()
   @UseGuards(JwtAuthGuard, RolesGuard)

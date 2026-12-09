@@ -1,0 +1,81 @@
+@import "tailwindcss";
+
+/*
+ * Theme (Member 1) — the ONLY colours, radius and fonts the app uses (GEN-15, GEN-17).
+ * Look: clean, professional travel site — deep navy, royal blue actions, warm coral highlights.
+ * Use the Tailwind names: bg-primary, bg-navy, text-muted, border-border, bg-surface, text-danger ...
+ * Brand gradient: "bg-brand" / "text-brand". Never hard-code other colours in pages.
+ */
+@theme inline {
+  --color-background: #f3f5fa;
+  --color-surface: #ffffff;
+  --color-foreground: #0f172a;
+  --color-muted: #5b6478;
+  --color-border: #e2e7f0;
+
+  --color-navy: #0b1736;
+  --color-navy-light: #15275a;
+
+  --color-primary: #1f4fd8;
+  --color-primary-hover: #1a3fae;
+  --color-primary-soft: #eaf0ff;
+  --color-accent: #f2643a;
+  --color-accent-soft: #fff0ea;
+  --color-sunset: #f5a524;
+  --color-lime: #ffd76a;
+
+  --color-success: #138a4b;
+  --color-success-soft: #e8f7ef;
+  --color-warning: #b45309;
+  --color-warning-soft: #fff5e0;
+  --color-danger: #d92d3c;
+  --color-danger-hover: #b4232f;
+  --color-danger-soft: #fdecee;
+  --color-info: #1d6fd8;
+  --color-info-soft: #e9f3ff;
+
+  --font-sans: var(--font-body);
+  --font-display: var(--font-body);
+}
+
+html {
+  /* slightly larger base text (17px) for readability */
+  font-size: 106.25%;
+}
+
+body {
+  /* full-width sections (home hero) must never cause sideways scrolling */
+  overflow-x: clip;
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  letter-spacing: -0.015em;
+}
+
+/* Brand gradient: deep navy → royal blue (heroes, highlights). */
+@utility bg-brand {
+  background-image: linear-gradient(125deg, var(--color-navy) 0%, var(--color-navy-light) 45%, var(--color-primary) 100%);
+}
+@utility text-brand {
+  background-image: linear-gradient(120deg, var(--color-primary) 0%, var(--color-accent) 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+/* Keyboard focus is always visible (accessibility). */
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--color-primary-soft);
+  color: var(--color-foreground);
+}

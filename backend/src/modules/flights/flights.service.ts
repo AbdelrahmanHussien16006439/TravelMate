@@ -24,6 +24,8 @@ import { CreateFlightDto } from './dto/create-flight.dto';
 import { UpdateFlightDto } from './dto/update-flight.dto';
 import { FlightSortBy, SearchFlightsDto } from './dto/search-flights.dto';
 import { Flight } from './schemas/flight.schema';
+import { ListMyFlightsQueryDto } from './dto/list-my-flights-query.dto';
+import { paginate } from '../../common/utils/pagination';
 
 @Injectable()
 export class FlightsService {
@@ -40,6 +42,19 @@ export class FlightsService {
     const flight = await this.flightModel.findById(id).exec();
     if (!flight) throw new NotFoundException('Flight not found');
     return flight;
+  }
+
+  async findMine(query: ListMyFlightsQueryDto, user: JwtUser) {
+    const airlineId = this.getProviderObjectId(user);
+    const filter: Record<string, unknown> = { airlineId };
+    if (query.status) filter.status = query.status;
+    return paginate(this.flightModel, filter, query.page, {
+      sort: { departureTime: 1 }, // next departures first
+      populate: [
+        { path: 'departureAirportId', select: 'iataCode name timezone' },
+        { path: 'arrivalAirportId', select: 'iataCode name timezone' },
+      ],
+    });
   }
 
   async create(dto: CreateFlightDto, user: JwtUser): Promise<Flight> {
@@ -189,7 +204,7 @@ export class FlightsService {
     const arrivalAirport = await this.getAirport(flight.arrivalAirportId.toString());
     const departureLocal = DateTime.fromJSDate(flight.departureTime).setZone(departureAirport.timezone);
     const arrivalLocal = DateTime.fromJSDate(flight.arrivalTime).setZone(arrivalAirport.timezone);
-    const result = { id: (flight as Flight & { _id: Types.ObjectId })._id.toString(), airline: airline ? { id: flight.airlineId.toString(), name: airline.name, code: airline.code } : undefined, flightNumber: flight.flightNumber, departureAirport, arrivalAirport, departureTimeUtc: flight.departureTime.toISOString(), arrivalTimeUtc: flight.arrivalTime.toISOString(), departureTimeLocal: departureLocal.toISO(), arrivalTimeLocal: arrivalLocal.toISO(), durationMinutes: Math.round((flight.arrivalTime.getTime() - flight.departureTime.getTime()) / 60000), cabins: selectedCabins.map((cabin) => ({ id: (cabin as typeof cabin & { _id: Types.ObjectId })._id?.toString(), cabinClass: cabin.cabinClass, price: cabin.price, seatsRemaining: cabin.availableSeats, freeBags: cabin.freeBags, maxBagWeightKg: cabin.maxBagWeightKg })), cancellationPolicy: airline?.cancellationTiers };
+    const result = { id: (flight as Flight & { _id: Types.ObjectId })._id.toString(), airline: airline ? { id: flight.airlineId.toString(), name: airline.name, code: airline.code } : undefined, flightNumber: flight.flightNumber, status: flight.status, departureAirport, arrivalAirport, departureTimeUtc: flight.departureTime.toISOString(), arrivalTimeUtc: flight.arrivalTime.toISOString(), departureTimeLocal: departureLocal.toISO(), arrivalTimeLocal: arrivalLocal.toISO(), durationMinutes: Math.round((flight.arrivalTime.getTime() - flight.departureTime.getTime()) / 60000), cabins: selectedCabins.map((cabin) => ({ id: (cabin as typeof cabin & { _id: Types.ObjectId })._id?.toString(), cabinClass: cabin.cabinClass, price: cabin.price, seatsRemaining: cabin.availableSeats, freeBags: cabin.freeBags, maxBagWeightKg: cabin.maxBagWeightKg })), cancellationPolicy: airline?.cancellationTiers };
     return result;
   }
 

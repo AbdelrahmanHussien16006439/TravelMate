@@ -44,6 +44,60 @@ function setup(overrides: Record<string, jest.Mock> = {}) {
 }
 
 describe('FlightsService', () => {
+  it('includes current flight status in details', async () => {
+    const departureAirportId = new Types.ObjectId();
+    const arrivalAirportId = new Types.ObjectId();
+    const departureTime = new Date('2027-03-10T08:00:00.000Z');
+    const arrivalTime = new Date('2027-03-10T12:00:00.000Z');
+    const model = {
+      findById: jest.fn().mockReturnValue(exec({
+        ...flight,
+        airlineId,
+        status: FlightStatus.CANCELLED,
+        departureAirportId,
+        arrivalAirportId,
+        departureTime,
+        arrivalTime,
+        cabins: [],
+      })),
+    } as unknown as Model<Flight>;
+    const airlinesService = { findById: jest.fn().mockResolvedValue({ name: 'Cairo Air', code: 'CA', cancellationTiers: [] }) } as unknown as AirlinesService;
+    const referenceDataService = {
+      findAirport: jest.fn()
+        .mockResolvedValueOnce({ _id: departureAirportId, timezone: 'Africa/Cairo' })
+        .mockResolvedValueOnce({ _id: arrivalAirportId, timezone: 'Asia/Dubai' }),
+    };
+    const service = new FlightsService(model, airlinesService, referenceDataService as never);
+
+    await expect(service.getDetails(flightId.toString())).resolves.toMatchObject({
+      id: flightId.toString(),
+      status: FlightStatus.CANCELLED,
+    });
+  });
+
+  it('lists only the moderator airline flights with the requested status', async () => {
+    const query = {
+      sort: jest.fn().mockReturnThis(),
+      skip: jest.fn().mockReturnThis(),
+      limit: jest.fn().mockReturnThis(),
+      populate: jest.fn().mockReturnThis(),
+      exec: jest.fn().mockResolvedValue([flight]),
+    };
+    const { service, model } = setup({
+      find: jest.fn().mockReturnValue(query),
+      countDocuments: jest.fn().mockReturnValue(exec(1)),
+    });
+
+    await expect(service.findMine({ status: FlightStatus.SCHEDULED, page: 1 }, moderator)).resolves.toEqual({
+      data: [flight], page: 1, limit: 10, total: 1, totalPages: 1,
+    });
+    expect(model.find).toHaveBeenCalledWith({ airlineId, status: FlightStatus.SCHEDULED });
+    expect(query.populate).toHaveBeenCalledWith([
+      { path: 'departureAirportId', select: 'iataCode name timezone' },
+      { path: 'arrivalAirportId', select: 'iataCode name timezone' },
+    ]);
+  });
+
   it('locks airport changes when bookings exist and notifies confirmed passengers after time changes', async () => {
     const departureAirportId = new Types.ObjectId();
     const arrivalAirportId = new Types.ObjectId();

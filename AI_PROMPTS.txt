@@ -4,6 +4,7 @@ Every team member adds entries at the BOTTOM of this file for prompts that mater
 contributed to the project. Use this format:
 
 ================================================
+
 ### Member N — YYYY-MM-DD HH:MM — Requirement ID
 Date: YYYY-MM-DD
 Student: Student Name
@@ -1065,4 +1066,506 @@ Suspension/reactivation now send in-app notifications (a failed notification doe
 not undo the change). Unsupported currencies return 400. Also merged my earlier
 ObjectId schema fix (User.providerId, Session.userId, AuditLog.actorId) that had
 never been pushed. Unit tests added; build, tests, startup and API checks passed.
+================================================
+### Member 1 — 2026-11-24 — Milestone 2 plan + frontend skeleton (ACC-04, ACC-10, ACC-19, GEN-03, GEN-04, GEN-14, GEN-15, GEN-16, GEN-17)
+Student: Member 1
+Tool: Claude (Claude Code)
+Related Requirements: ACC-04, ACC-10, ACC-19, GEN-03, GEN-04, GEN-14, GEN-15, GEN-16, GEN-17
+Prompt:
+"Plan Milestone 2 (Next.js frontend) for our 7 members in docs/TEAM_PLAN.md: folder ownership, URL map,
+shared API/auth helpers, rendering strategy per page, shared components and task lists. Then build my
+task 1: the frontend skeleton in frontend/ (Next.js 16 App Router + TypeScript + Tailwind), proxy to the
+backend, API client, auth with route protection and session refresh, UI kit, layout and placeholder
+pages for every member. Build, lint and test it in the browser against the running backend."
+How the output was used:
+Added PART B to TEAM_PLAN.md (and corrected it for Next.js 16: proxy.ts instead of middleware.ts, classic
+caching model with revalidate/dynamic). Created the frontend: rewrites /api and /uploads to the backend so
+httpOnly cookies work, lib/api (client with refresh-on-401, server helper with ISR option), lib/auth
+(AuthProvider, getCurrentUser, requireRole, roleHome, loginUrl), src/proxy.ts (protected routes, ?next=,
+refresh when the access cookie expired), theme + UI kit, Navbar/Footer/Sidebar, error/404/loading/forbidden
+pages, a working login page and 40 placeholder pages. Build and lint pass; tested guest redirect to login,
+login redirect to ?next, role redirects to /forbidden, admin and moderator areas, silent refresh and the
+phone menu in the browser.
+================================================
+### Member 2 — 2026-11-24 — GEN-08, GEN-09
+Student: Member 2
+Tool: ChatGPT / Codex
+Related Requirements: GEN-08, GEN-09
+Prompt:
+"Implement Milestone 2 task 1 shared frontend components: ImageUploader for JPG/PNG
+uploads up to 5 MB with previews and a maximum count, and ReportButton with a reason
+modal that submits to the reports endpoint and displays the backend's errors,
+including duplicate-report conflicts. Use the Next.js 16 frontend skeleton's shared
+api client and UI kit, no new packages, no hard-coded colours, and only edit my
+owned component folders plus AI_PROMPTS.txt."
+How the output was used:
+Added reusable ImageUploader and ReportButton components with the shared API client,
+theme/UI kit, client-side upload checks, previews, removal, responsive layouts, and
+backend error handling. The components are ready for blog, itinerary, review, and
+provider pages to consume.
+================================================
+### Member 2 — 2026-11-24 — BLG-02, BLG-08, BLG-09
+Student: Member 2
+Tool: ChatGPT / Codex
+Related Requirements: BLG-02, BLG-08, BLG-09
+Prompt:
+"Implement task 2 from TEAM_PLAN M2.8: the dynamic SSR blog list/search page at
+/blog with keyword and tag filters, pagination, empty/error/loading states, and
+post cards linking to /blog/[id], plus the dynamic SSR /tags/[tag] page. Use
+serverApi, Pagination, EmptyState, and the shared UI kit, keep changes in Member 2
+folders, run build and lint, and log this prompt."
+How the output was used:
+Replaced the blog and tag placeholders with server-rendered pages using the backend
+published-post endpoint. Added reusable blog post cards, filters, pagination links,
+responsive layouts, loading/error states, and empty search results.
+================================================
+### Member 2 — 2026-11-24 — GEN-08
+Student: Member 2
+Tool: ChatGPT / Codex
+Related Requirement: GEN-08
+Prompt:
+"Fix ImageUploader so callers provide onUpload(file) and optional onRemove(image),
+allowing posts, hotels, airlines, and activities to use their own multipart upload
+and delete endpoints. Keep the JPG/PNG, 5 MB, max-count, preview, counter, and
+backend-error behavior, and run the frontend build and lint."
+How the output was used:
+Refactored ImageUploader to delegate upload and deletion to the owning page. A
+preview is removed only after its delete callback succeeds, and callback errors are
+shown through the shared error UI.
+================================================
+### Member 1 — 2026-11-24 — frontend: modern theme, auth pages, profile, admin accounts (ACC-01, ACC-07a, ACC-08, ACC-09, ACC-11, ACC-12, ACC-13, ACC-14, ACC-15, ACC-16, GEN-15, GEN-17)
+Student: Member 1
+Tool: Claude (Claude Code)
+Related Requirements: ACC-01, ACC-07a, ACC-08, ACC-09, ACC-11, ACC-12, ACC-13, ACC-14, ACC-15, ACC-16, GEN-15, GEN-17
+Prompt:
+"Make the design more modern, Gen Z vibes. Then build my Milestone 2 pages from TEAM_PLAN M2.8: register,
+change password (forced after an admin reset), profile with delete account, admin overview, accounts list
+with search/filters and suspend/reactivate/reset password, and create moderator. Test them in the browser."
+How the output was used:
+New theme in globals.css (lilac background, violet-pink-orange brand gradient, Space Grotesk + Plus Jakarta Sans),
+restyled UI kit, glass navbar and new home hero. Register logs the user in and returns to ?next; change password
+with forced mode; profile (SSR) with currency check and delete-account confirm; admin accounts (SSR, filters in the
+URL, pagination) with suspend/reactivate/reset dialogs; create moderator form. Provider dropdown and currency
+dropdown wait for Members 3/5 (marked ⏳). Tested in the browser: validation, sign-up, currency 400/200, delete
+account, admin list/filters/actions, moderator temp password → forced change → dashboard. Test accounts deleted.
+================================================
+### Member 2 — 2026-11-24 — BLG-02, BLG-05, BLG-06, BLG-07
+Student: Member 2
+Tool: ChatGPT / Codex
+Related Requirements: BLG-02, BLG-05, BLG-06, BLG-07
+Prompt:
+"Implement task 3 from TEAM_PLAN M2.8: the ISR post page with metadata, author and
+tag links, images, likes, comments, reporting, login redirects, and own-comment
+edit/delete with confirmation. Use serverApi for the post and shared api/UI/auth
+helpers for client interactions. Unknown or unpublished posts must use notFound().
+Keep the page inside the shared layout, run build and lint, and log this prompt."
+How the output was used:
+Replaced the post placeholder with an ISR server page and reusable detail, like,
+and comment components. Added login-aware like/comment actions, backend error
+display, duplicate-like handling, 500-character comment validation, own-comment
+editing/deletion, report buttons, metadata, and loading/error boundaries.
+================================================
+### Member 2 — 2026-11-24 — BLG-01, BLG-03, BLG-04, BLG-08, BLG-10
+Student: Member 2
+Tool: ChatGPT / Codex
+Related Requirements: BLG-01, BLG-03, BLG-04, BLG-08, BLG-10
+Prompt:
+"Implement task 4 from TEAM_PLAN M2.8: the dynamic SSR new/edit post forms and
+my-posts page. Create posts before enabling the shared ImageUploader, use the
+post-specific image upload/delete endpoints, enforce title/body/status/tag rules,
+show field-level backend errors, protect editing to the author, and add confirmed
+deletion for posts. Run frontend build/lint and log the prompt."
+How the output was used:
+Added PostEditor, MyPostsList, authenticated new/edit/mine routes, post-specific
+image operations, draft/published status, tag validation, ownership checks, empty
+states, pagination, and delete confirmation.
+================================================
+### Member 2 — 2026-11-24 — BLG-12
+Student: Member 2
+Tool: ChatGPT / Codex
+Related Requirements: BLG-12
+Prompt:
+"Implement task 5 from TEAM_PLAN M2.8: the ISR public author page /authors/[id]
+with the author's name and join date, published posts using PostCard, public
+itineraries linking to /explore/[id], empty states, metadata, generateStaticParams,
+and notFound for unknown or deactivated authors. Only show BlogActions to user
+role accounts. Run frontend build/lint and log the prompt."
+How the output was used:
+Added the ISR author page with published-post and public-itinerary sections,
+pagination and empty states, populated itinerary country names in the author API,
+and restricted blog author actions to registered users.
+================================================
+================================================
+### Member 2 — 2026-11-24 — GEN-07, GEN-10, ACC-15
+Student: Member 2
+Tool: ChatGPT / Codex
+Related Requirements: GEN-07, GEN-10, ACC-15
+Prompt:
+"Implement task 6 from TEAM_PLAN M2.8: Dynamic SSR admin reports with filters and
+confirmed moderation actions, content hide/unhide/delete by type and ID, filtered
+audit logs, and provider deactivate/reactivate actions. Use the shared admin layout,
+Table, StatusBadge, PageHeader, EmptyState, FormErrors, useToast and router.refresh.
+Keep filters in the URL, add Pagination, run frontend build/lint, and log this prompt."
+How the output was used:
+Added the admin reports, content moderation, audit-log and provider pages with URL
+filters, pagination, confirmation dialogs, backend error display, result toasts and
+refreshes after successful actions.
+================================================
+### Member 1 — 2026-11-25 — professional redesign + home page search (GEN-14, GEN-15, GEN-16, GEN-17)
+Student: Member 1
+Tool: Claude (Claude Code)
+Related Requirements: GEN-14, GEN-15, GEN-16, GEN-17
+Prompt:
+"Make the frontend look like a professional travel website (inspired by sites like Expedia, but our own
+brand): attention grabbing and very professional. Keep the theme token names so the members' pages follow."
+How the output was used:
+New theme (navy, royal blue, coral, Plus Jakarta Sans), restyled UI kit, white navbar with logo, 4-column
+navy footer. New ISR home page (revalidate 300): full-width hero with a working tabbed search (Stays → /hotels,
+Flights → /flights, Plan a trip → /explore) built from the seeded cities and airports, trust strip, destination
+tiles, trip-planner showcase, latest stories and a closing banner. Tested search validation and URLs, desktop and
+phone widths (no sideways scroll), and that other members' pages picked up the new theme.
+================================================
+### Member 1 — 2026-11-25 — real photos and line icons (GEN-15, GEN-17)
+Student: Member 1
+Tool: Claude (Claude Code)
+Related Requirements: GEN-15, GEN-17
+Prompt:
+"I don't like the emoji destination tiles. Put actual pictures and make the icons look more professional,
+not childish."
+How the output was used:
+Home page now uses free Unsplash photos (hero, 8 seeded cities, planner, banner) loaded at the right size from
+Unsplash's CDN (unoptimized next/image, because Next's optimizer timed out fetching full originals). Added a
+line-icon set (components/ui/Icon.tsx) and removed every emoji from the shared UI: navbar, footer, empty/error
+states, toasts, placeholders, auth and admin pages. PageHeader strips emojis and EmptyState maps old emoji props
+to icons, so other members' pages follow. Tested desktop and phone in the browser.
+================================================
+### Member 3 — 2026-12-05 — ACC-13, FLT-03, GEN-05
+Student: Member 3
+Tool: ChatGPT / Codex
+Related Requirements: ACC-13, FLT-03, GEN-05
+Prompt:
+"Implement M2.8 Member 3 task 1: add admin GET /api/airlines with paginated q
+search and airline-moderator GET /api/flights/mine with paginated status filter.
+Add validated DTOs, Swagger docs, focused unit tests, build/test and server startup
+verification, and log the work."
+How the output was used:
+Added role-protected list routes, shared pagination responses, case-insensitive airline
+name/code search, and a moderator flight filter scoped to the authenticated provider.
+Added DTO validation and service tests. Frontend build was attempted but Next.js could
+not download the existing Plus Jakarta Sans Google Font in this environment.
+================================================
+### Member 3 — 2026-12-05 15:57 — FLT-11, FLT-12, FLT-15, GEN-16
+Student: Member 3
+Tool: ChatGPT / Codex
+Related Requirements: FLT-11, FLT-12, FLT-15, GEN-16
+Prompt:
+"Implement M2.8 Member 3 task 2: create FlightSearchForm and FlightCard in
+components/flights, plus an AirportField that loads GET /api/airports and includes
+a TODO to replace it with Member 5's AirportSelect. Use the shared API and UI kit,
+keep the home page query names, avoid emojis/packages, and verify frontend build/lint."
+How the output was used:
+Added a responsive one-way/round-trip search form with airports, dates, passenger counts
+and cabin class; added a searchable airport picker with loading/retry/error states and a
+TODO for the shared AirportSelect; added flight result cards with local airport times,
+duration, cabin availability, price and detail links.
+================================================
+### Member 3 — 2026-12-05 16:14 — FLT-11, FLT-12, FLT-15, GEN-02, GEN-04, GEN-05, GEN-16
+Student: Member 3
+Tool: ChatGPT / Codex
+Related Requirements: FLT-11, FLT-12, FLT-15, GEN-02, GEN-04, GEN-05, GEN-16
+Prompt:
+"Implement M2.8 Member 3 task 3: build the Dynamic SSR /flights page. Read from,
+to, departDate, returnDate, passenger and cabin parameters plus filters/sort/page;
+map them to GET /api/flights/search with serverApi; prefill FlightSearchForm; show
+outbound/return FlightCards, price filters, sorting, pagination, empty/error states,
+and a prompt before search. Also adjust return date to departure + 7 days when an
+edited or prefilled return date precedes departure. Run frontend build/lint."
+How the output was used:
+Replaced the flight search placeholder with dynamic server rendering, correct backend
+query mapping, filters and pagination that retain URL state, one-way and round-trip
+result sections, backend error messages and search prompts. Added route loading/error
+states and adjusted invalid return dates in the shared search form. Lint and TypeScript
+passed; production build was attempted but the existing Google Font download failed.
+================================================
+### Member 3 — 2026-12-05 16:43 — FLT-17, FLT-03
+Student: Member 3
+Tool: ChatGPT / Codex
+Related Requirements: FLT-17, FLT-03
+Prompt:
+"Implement M2.8 Member 3 task 4: build the Dynamic SSR /flights/[id] detail page
+using serverApi, with notFound for invalid or unknown ids, metadata, local airport
+times, status, duration, all cabins and booking links preserving search passenger
+counts, baggage policy and cancellation tiers. Add a Back to results link."
+How the output was used:
+Added flight details rendering with timezone-aware times, status, per-cabin fares and
+availability, baggage details, and a cancellation tier table. Search cards retain URL
+filters/passenger counts through the details route and booking links. The flight API
+response now includes current status, with a focused service regression test.
+================================================
+### Member 3 — 2026-12-05 17:25 — FLT-01, GEN-02, GEN-05, GEN-16
+Student: Member 3
+Tool: ChatGPT / Codex
+Related Requirements: FLT-01, GEN-02, GEN-05, GEN-16
+Prompt:
+"Fix the extra bag price on /flights/[id] to use formatMoney, and ensure
+invalid/unknown flight IDs receive the Flight not found metadata title. Then
+implement M2.8 Member 3 task 5: Dynamic SSR /admin/airlines, GET /api/airlines
+with URL q search/pagination, airline ID copy buttons, and a new airline form
+using POST /api/airlines with field-level backend errors and 409 duplicate-code
+handling. Use only shared helpers/UI and my owned folders; run frontend build/lint."
+How the output was used:
+Formatted extra bag prices as money and handled invalid or missing flight metadata
+without catching Next's not-found control flow. Added the dynamic airline directory,
+URL search and pagination, copyable IDs, create form, backend field/conflict errors,
+and loading/error states. Frontend lint and TypeScript passed; production build was
+attempted but the shared Google Font download failed.
+================================================
+### Member 3 — 2026-12-05 18:04 — FLT-01, FLT-03, FLT-08, FLT-09, GEN-02, GEN-13, GEN-16
+Student: Member 3
+Tool: ChatGPT / Codex
+Related Requirements: FLT-01, FLT-03, FLT-08, FLT-09, GEN-02, GEN-13, GEN-16
+Prompt:
+"Implement M2.8 Member 3 task 6: update the airline moderator navigation and Dynamic
+SSR overview with airline profile and scheduled/cancelled flight counts; add profile
+editing and Member 2's one-logo ImageUploader endpoint; add baggage and cancellation
+policy forms with backend field errors and success toasts. Also validate airline
+creation codes as 2–3 letters in CreateAirlineDto and add DTO unit tests."
+How the output was used:
+Added overview stats and navigation links, airline name/code/logo editing, a one-image
+logo upload, and baggage/cancellation policy forms. Added 2–3 letter code validation
+and DTO tests. Frontend lint/build and backend build/test/start checks are recorded
+with this task.
+================================================
+### Member 3 — 2026-12-05 18:46 — FLT-09, GEN-02
+Student: Member 3
+Tool: ChatGPT / Codex
+Related Requirements: FLT-09, GEN-02
+Prompt:
+"Fix invisible cancellation-tier errors in AirlinePoliciesForm. Map backend paths such as
+`tiers.0.refundPercent` to readable row-level messages, only filter those shown paths out
+of FormErrors, validate refund range/days/unique days before saving, and replace visible
+FLT-08/FLT-09 eyebrow codes with plain labels. Commit and push on the existing branch."
+How the output was used:
+Cancellation tier errors now appear under their matching row inputs; duplicate-tier
+messages remain visible at the top. The editor checks nonnegative whole days, refund
+percentages from 0 to 100, and unique day values before sending updates. Replaced the
+visible requirement codes with "Baggage" and "Refunds".
+================================================
+### Member 3 - 2026-12-05 - FLT-03, FLT-04, FLT-05, FLT-06
+Student: Member 3
+Tool: ChatGPT / Codex
+Related Requirements: FLT-03, FLT-04, FLT-05, FLT-06
+Prompt:
+"Implement M2.8 Member 3 task 7: add Dynamic SSR airline moderator flight management at /moderator/airline/flights with status tabs, pagination, local departure display, and edit/cancel/bookings actions; add a flight creation form with airport selection and cabin creation; add scheduled flight editing for times and cabins; and add cancellation confirmation with { confirm: true }. Follow the exact backend bodies and rules in TEAM_PLAN.md Part A Section 7, show backend field errors, use existing UI helpers, and commit and push the work."
+How the output was used:
+Added moderator flight list, create, scheduled edit, and cancellation flows. The mine endpoint now populates airport IATA/timezone fields for the list, with a service test. Frontend lint and TypeScript pass; the production build could not fetch Plus Jakarta Sans from Google Fonts. Backend build and test results are recorded after completion.
+================================================
+================================================
+### Member 5 - 2026-12-08 - GEN-12, FLT-02
+Student: Member 5
+Tool: ChatGPT / Codex
+Related Requirements: GEN-12, FLT-02
+Prompt:
+"Implement M2.8 Member 5 task 1: add shared CountrySelect, CitySelect with countryId filtering, searchable AirportSelect returning the airport _id, and CurrencySelect in components/reference. Use the shared API client and UI kit, show loading, empty, and backend error states, and keep the components mobile friendly."
+How the output was used:
+Added the four shared reference selectors. Country, city, and currency options load all pages from their paginated lookups; airport search uses the backend's combined code, name, and city query and returns the selected airport _id. Frontend lint and production build passed.
+================================================
+
+================================================
+### Member 5 - 2026-12-08 - GEN-12, FLT-02
+Prompt:
+"Fix AirportSelect dropdown visibility and parent-provided airport IDs, and make CurrencySelect return currency codes with readable currency names. Run frontend lint and build."
+How the output was used:
+Airport search results now open only while focused and searching, close on selection, blur, and Escape, and resolve preselected airport IDs to their display labels. CurrencySelect returns the three-letter code and displays its English currency name. Frontend lint and build passed.
+================================================
+================================================
+### Member 5 - 2026-12-08 - HTL-01, HTL-03
+Prompt:
+"Implement M2.8 Member 5 task 2: add admin GET /api/hotels with validated pagination and ?q search, and hotel moderator GET /api/hotels/:id/rooms returning every own room including inactive ones. Add Swagger and unit tests, then verify builds, tests, and server startup."
+How the output was used:
+Added the admin hotel directory endpoint and ownership-checked moderator room listing, including inactive rooms. Added DTO, service and controller coverage. Backend build and all 332 tests passed; frontend lint/build passed; Nest started successfully.
+================================================
+================================================
+### Member 5 - 2026-12-08 - HTL-11, HTL-12
+Prompt:
+"Implement M2.8 Member 5 task 3: create HotelSearchForm and HotelCard in components/hotels, use the shared CitySelect and CountrySelect, keep the hotel search URL parameters compatible with the home page and backend, and show human-readable dates."
+How the output was used:
+Added the responsive city/country hotel search form and result card with formatted stay dates, ratings, location, pricing, availability, and a details link that preserves dates. Frontend lint and production build passed.
+================================================
+================================================
+### Member 5 - 2026-12-08 - HTL-02, HTL-11, HTL-12, HTL-15
+Prompt:
+"Implement M2.8 Member 5 tasks 4 and 5 together: build the dynamic SSR /hotels search and /hotels/[id] details pages with backend filters, pagination, availability, hotel photos, amenities, policies and date-preserving booking links; leave a Reviews TODO for Member 6. Widen HotelSearchForm date columns. Run frontend lint and build."
+How the output was used:
+Added dynamic SSR hotel results and details pages with loading, error and empty states, filters, pagination, formatted dates, room availability and the Member 6 Reviews TODO. Widened the search form columns for date inputs. Frontend lint and production build passed.
+================================================
+================================================
+### Member 5 - 2026-12-08 - HTL-01, HTL-03, HTL-04, HTL-05, HTL-06, HTL-08, HTL-09, HTL-10
+Prompt:
+"Implement M2.8 Member 5 tasks 6 and 7 together: add the admin hotel directory and create form; the hotel moderator dashboard, profile with ImageUploader, policies, room create/edit/deactivate/delete, date ranges and blocked dates, and availability calendar. Use existing endpoints and shared UI/helpers, add loading/error states, and preserve reservation pages. Also change the minimum rating filter wording to 4+ rating and replace the visible reviews TODO text with a normal placeholder message."
+How the output was used:
+Added hotel admin search/create and the hotel moderator profile, photo, policy, room, availability-range, blocked-date, and calendar workflows with backend error display and confirmations for destructive room/date actions. Updated the rating label and reviews placeholder. Frontend lint and production build passed.
+================================================
+### Member 7 - 2026-12-09 - ITN-01, ITN-03, ITN-05, ITN-07, ITN-08, ITN-09, ITN-10, ITN-12, ITN-20
+Student: Member 7
+Tool: ChatGPT / Codex
+Related Requirements: ITN-01, ITN-03, ITN-05, ITN-07, ITN-08, ITN-09, ITN-10, ITN-12, ITN-20
+Prompt:
+"Implement Member 7 Batch A tasks 1-3: the private itinerary list/create/delete, the dynamic SSR itinerary editor for details, visibility, days, reorder and city groups, and activity create/edit/delete with time, cost, currency and ImageUploader support. Use shared helpers and reference controls, show backend field errors, confirmations and loading/empty/error states, keep 375px responsiveness, and stay in the Member 7 folders plus this prompt log. Run frontend build and lint, then commit and push on feature/FE-ITN-01-itinerary-editor."
+How the output was used:
+"Added the itinerary list and create form, SSR editor with itinerary/day editing and public visibility, sequential day reorder/delete, city-group display, and activity forms with shared currency and image upload controls. Lint passed. Production build could not load the installed Next SWC binary; direct TypeScript checking found unrelated missing PageProps/LayoutProps names in existing Member 1 files."
+================================================
+### Member 7 - 2026-12-09 - ITN-10, ITN-12
+Prompt:
+"Fix itinerary form submission types, show backend activity errors, map the full-itinerary image upload response to the uploaded image, add editor title metadata, and reformat the editor for evaluation readability. Run frontend lint and push the fix."
+How the output was used:
+"Set the form buttons to submit, added noValidate to ActivityForm, extracted the new image from the returned itinerary, added title metadata, and reformatted ItineraryEditor. Frontend lint passed."
+================================================
+================================================
+### Member 6 — 2026-12-09 14:34 Africa/Cairo — GEN-01, HTL-24
+Date: 2026-12-09
+Student: Member 6
+Tool: ChatGPT / Codex
+Related Requirement: GEN-01, HTL-24
+Prompt:
+"Implement Batch A tasks 1, 2 and 7 from Member 6 M2.8: NotificationBell with
+unread count, latest notifications and mark-read; shared ReviewList with average,
+count, newest-first pagination; and the dynamic SSR /notifications page with
+single/all read actions. Remove the outdated Member 4 TODO in
+hotel-bookings.service.ts. Respect the owned folders, shared API and UI helpers,
+readable dates, Next.js 16 conventions, and mobile layouts. Run frontend lint and
+build plus backend build and tests, add this log entry, commit and push the
+feature branch, then stop after Batch A."
+How the output was used:
+Implemented the notification bell and page with unread/read state, backend error
+messages, paginated server-rendered listing, responsive empty/loading/error states,
+and readable timestamps. Added the reusable public hotel ReviewList with aggregate
+rating, newest-first reviews, empty/error states, and pagination. Removed the old
+backend TODO comment. Backend build and all 332 tests passed; frontend lint passed.
+The standard Turbopack build was blocked by font networking and then by its CSS
+worker process permission error. The production build passed with Next.js Webpack.
+================================================
+================================================
+### Member 6 — 2026-12-09 — GEN-01
+Prompt:
+"Fix notification booking links, use the bell SVG in the navbar, refresh the bell
+when opened, and close it on outside click or Escape. Run frontend lint, log the
+change, commit and push on the existing Batch A branch."
+How the output was used:
+Added notificationHref to route flight and hotel booking links through /my, used
+it in both notification views, restored the requested bell SVG, and made the
+unread count/list refresh each time the dropdown opens. Added outside-click and
+Escape dismissal. Frontend lint passed.
+### Member 7 - 2026-12-09 - ITN-14, ITN-16, ITN-18, ITN-20, ITN-21, ITN-25, ITN-26
+Prompt:
+"Implement Member 7 Batch B: add itinerary budget entry and transport cost management with converted summaries; add city-group hotel and first-city flight planning using HotelCard and FlightCard; build public Explore search and ISR detail with clone and report login handling. Use shared selectors/helpers, show field errors, keep forms responsive/readable, add loading/empty/error states, run lint, commit and push."
+How the output was used:
+"Added budget and transport cost CRUD with converted totals, rate date, category/day/group breakdowns; hotel and flight search panels with booking links; and public Explore search/detail with metadata, clone and report actions. Frontend lint passed."
+================================================
+### Member 7 - 2026-12-09 - ITN-14, ITN-16, ITN-18, ITN-25
+Prompt:
+"Fix Batch B follow-up bugs: resolve transport city IDs to names in the budget and public itinerary views, normalize hotel search dates to YYYY-MM-DD, disable browser validation on all Batch B forms, show dates in the transport day selector, and use singular result labels. Run frontend lint and push."
+How the output was used:
+"Added paginated city lookup for the transport labels, date-only hotel parameters, noValidate to all Batch B forms, dated trip-day options, and singular result counts. Frontend lint passed."
+================================================
+================================================
+### Member 6 — 2026-12-09 15:07 Africa/Cairo — HTL-20, HTL-21, HTL-22, HTL-23, ACC-17
+Date: 2026-12-09
+Student: Member 6
+Tool: ChatGPT / Codex
+Related Requirements: HTL-20, HTL-21, HTL-22, HTL-23, ACC-17
+Prompt:
+"Implement Member 6 Batch B tasks 4-6: my hotel bookings list and details with
+payment/refund status, refund preview and confirmed cancellation, completed-stay
+review create/edit/delete; hotel moderator reservations filtered for the linked
+provider; and the admin's read-only combined bookings list with filters. Use the
+shared UI, serverApi, formats and Next.js 16 conventions, include route loading and
+error states, keep the pages responsive, run lint and build, then log, commit and
+push on feature/FE-HTL-20-hotel-bookings. Do not start the hotel payment flow."
+How the output was used:
+Added the three requested SSR pages with filters, pagination, readable dates and
+money, loading/error/empty states, and the review/cancellation actions. Extended
+the owned hotel booking detail response to include the current user's reservation
+review so the page can reliably edit or delete it. Frontend lint and the Webpack
+production build passed; the default Turbopack build hit its CSS worker permission
+error. Backend build passed.
+================================================
+================================================
+### Member 6 — 2026-12-09 15:55 Africa/Cairo — HTL-16, HTL-18
+Date: 2026-12-09
+Student: Member 6
+Tool: ChatGPT / Codex
+Related Requirements: HTL-16, HTL-18
+Prompt:
+"Build Member 6 Task 3 at /book/hotel on feature/FE-HTL-16-book-hotel. Load the
+hotel, dates, available and selected rooms; collect adults and child ages by room;
+show a formatted total; POST the hold with a button-only loading state and the
+specified 409 message; show a countdown from holdExpiresAt; add the reference
+success route. Protect it with login redirect, use noValidate and submit button
+semantics, show field errors, and leave the exact Member 4 payment integration TODO
+without copying her components. Push when complete."
+How the output was used:
+Added the responsive SSR booking route and client room/guest form, room hold request,
+409 availability feedback, expiry countdown, route loading/error states, and the
+booking reference confirmation route. The current hotel details link passes hotel
+and dates only, so the booking form also lets the user select available rooms while
+accepting room ID query parameters when supplied. Frontend lint and Webpack build
+passed; the default Turbopack build hit its CSS worker permission error.
+### Member 4 - 2026-12-09 - PAY-01, PAY-02, FLT-12, FLT-19, FLT-21, FLT-22
+Student: Member 4
+Tool: ChatGPT / Codex
+Related Requirements: PAY-01, PAY-02, FLT-12, FLT-19, FLT-21, FLT-22
+Prompt:
+"Implement Member 4 Batch A tasks 1 and 2 on feature/FE-PAY-01-flight-booking: add hotel-reusable StripeCheckout, PolicyAcceptance and HoldCountdown, and build the protected dynamic SSR /book/flight flow with passenger age bands, passenger and baggage fields, summary, seat hold, policies, Stripe payment and booking-reference success page. Use shared UI/API/auth helpers, show backend errors, keep phone width in mind, and do not send card details to our backend. Run frontend lint, add this prompt log entry, commit and push."
+How the output was used:
+"Added shared payment components that use Stripe Elements, accept generic flight/hotel booking props, and poll booking status for webhook confirmation. Added the flight passenger form, age and baggage limits, fare summary, 10-minute hold, policy acceptance, payment retry, protected login redirect and booking-reference success page. Frontend lint passed."
+================================================
+### Member 4 - 2026-12-09 - PAY-01, FLT-12, FLT-19, FLT-21
+Student: Member 4
+Tool: ChatGPT / Codex
+Related Requirements: PAY-01, FLT-12, FLT-19, FLT-21
+Prompt:
+"Fix Batch A build errors and reported flight booking/payment issues on feature/FE-PAY-01-flight-booking. Reuse pending payments, make declined card retry work with the same PaymentIntent, calculate passenger fares from segment rows, split loading/validation state, map nested backend errors to readable field messages, fix metadata/layout wording and improve readability. Run frontend lint/build and payment service tests; test decline then success before pushing."
+How the output was used:
+"Fixed the frontend TypeScript build, payment retry and duplicate payment creation, segment fare totals, field errors, loading states, page metadata and booking wording. Lint, production build and payment service tests passed. Full card testing remains pending because the configured MongoDB connection reset during the local run."
+================================================
+================================================
+### Member 4 - 2026-12-09 - FLT-25, PAY-03, FLT-23, FLT-26, FLT-29
+Student: Member 4
+Tool: ChatGPT / Codex
+Related Requirements: FLT-25, PAY-03, FLT-23, FLT-26, FLT-29
+Prompt:
+"Implement Member 4 Batch B on feature/FE-PAY-02-my-flight-bookings: add the upcoming/past/cancelled flight booking list and booking details with passenger, segment, payment, refund, refund preview, cancellation confirmation and e-ticket download; build the airline moderator flight booking list with filters and CSV export; fix e-ticket airport codes to use IATA codes. Also show required passenger field messages after empty submission and show the adult message only when no adult is present. Use the shared UI/API and Next.js 16 conventions, run frontend lint/build and backend build/tests, commit and push after pulling develop."
+How the output was used:
+"Implemented the flight booking list/details and moderator booking filters/export, changed e-ticket PDF routes to IATA codes, and fixed empty passenger form messages. Frontend lint/build and backend build/service tests passed."
+
+### Member 6 - 2026-12-09 - HTL-16, HTL-18, PAY-01
+Student: Member 6
+Tool: ChatGPT / Codex
+Related Requirements: HTL-16, HTL-18, PAY-01
+Prompt:
+"Complete the hotel booking payment step on feature/FE-HTL-16-book-hotel using Member 4's shared hold countdown, policy acceptance and Stripe checkout. Confirm the actual POST /hotel-bookings identifier, handle expired holds, preserve the summary, route paid bookings to the hotel success page, run frontend lint/build, and push the finished changes."
+How the output was used:
+"Replaced the local hotel hold timer and payment placeholder with HoldCountdown, PolicyAcceptance and StripeCheckout. Used the backend response's id for policy and payment requests, hid payment after hold expiry, and routed successful payment confirmation to the booking success page."
+================================================
+================================================
+### Member 4 - 2026-12-09 - FLT-23, FLT-24, PAY-01
+Student: Member 4
+Tool: ChatGPT / Codex
+Related Requirements: FLT-23, FLT-24, PAY-01
+Prompt:
+"Fix the flight booking details crash caused by rendering payment.createdAt when the API does not provide it. Check every date formatter in the flight booking details page and related components against the NestJS response and guard missing or invalid dates. Correct payment/refund response types. Improve shared hotel policy labels so check-in/check-out times read naturally and camelCase keys receive readable fallback labels. Run frontend lint/build and backend build, commit and push on feature/FE-PAY-02-my-flight-bookings."
+How the output was used:
+"Removed the unsupported payment timestamp, guarded optional or invalid booking, flight and passenger dates, aligned the detail types with the payments helper response, and added clear policy labels with a camelCase fallback."
+================================================
+================================================
+### Member 1 — 2026-12-09 22:00 — Integration, GEN-02, GEN-07, ACC-13
+Date: 2026-12-09
+Student: Abdelrahman Hussien (Member 1, team leader)
+Tool: Claude (Claude Code)
+Related Requirements: Milestone 2 integration, GEN-02, GEN-07, ACC-13, ITN budget summary, BLOG
+Prompt:
+"Seed legitimate-looking demo data (hotels, flights, stories with pictures) so every search returns results, add the team roster to the README, and do the integration items on feature/M1-integration. Then, before we push, test every single page and flow for every role end to end, check that everything is correct, and fix what is wrong."
+How the output was used:
+Added the demo seed (npm run seed:demo) with 6 airlines, about 5,700 flights, 24 hotels with photos and reviews, 12 stories, 3 public itineraries and two demo moderators, plus the README team and demo-data sections. Integrated guest reviews on the hotel page, round-trip flight booking, the home search city id and the profile currency select. The manual test pass covered hotel and round-trip flight booking with Stripe test cards (including a declined card), e-tickets, cancellations and refunds, the blog, itineraries, admin and both moderator roles. Fixes kept from it: provider and moderator pickers instead of pasted IDs, a readable audit log, linked report targets, live itinerary budget totals, an Edit post link for authors, formatted notification amounts and dates, and wording/plural fixes. I reviewed each change; backend tests (335), lint and both builds passed. All [TEST-M1] test data was deleted afterwards.
 ================================================

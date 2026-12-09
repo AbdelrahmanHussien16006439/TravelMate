@@ -48,12 +48,28 @@ import { HotelAvailabilityQueryDto } from './dto/hotel-availability-query.dto';
 import { HotelAvailabilityCalendarQueryDto } from './dto/hotel-availability-calendar-query.dto';
 import { ListHotelReviewsQueryDto } from '../reviews/dto/list-hotel-reviews-query.dto';
 import { SearchHotelsDto } from './dto/search-hotels.dto';
+import { ListHotelsQueryDto } from './dto/list-hotels-query.dto';
 import { HotelsService } from './hotels.service';
 
 @ApiTags('hotels')
 @Controller('hotels')
 export class HotelsController {
   constructor(private readonly hotelsService: HotelsService) {}
+
+  @Get()
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.ADMIN)
+  @ApiCookieAuth('access_token')
+  @ApiOperation({ summary: 'List hotels for admin tools (paginated)' })
+  @ApiQuery({ name: 'page', required: false, example: 1 })
+  @ApiQuery({ name: 'q', required: false, example: 'Nile View' })
+  @ApiOkResponse({ description: 'Paginated hotel directory with city and country.' })
+  @ApiBadRequestResponse({ description: 'Invalid page or search query.' })
+  @ApiUnauthorizedResponse({ description: 'Login as an administrator.' })
+  @ApiForbiddenResponse({ description: 'Administrator role required.' })
+  list(@Query() query: ListHotelsQueryDto) {
+    return this.hotelsService.list(query);
+  }
 
   @Get('search')
   @ApiOperation({ summary: 'Search available hotels by city or country (HTL-11, HTL-12)' })
@@ -126,6 +142,24 @@ export class HotelsController {
   @ApiForbiddenResponse({ description: 'Administrator role required.' })
   create(@Body() dto: CreateHotelDto) {
     return this.hotelsService.create(dto);
+  }
+
+  @Get(':id/rooms')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.HOTEL_MODERATOR)
+  @ApiCookieAuth('access_token')
+  @ApiOperation({
+    summary: 'List all rooms for my hotel (including inactive rooms)',
+  })
+  @ApiOkResponse({ description: 'Rooms belonging to the moderator’s hotel.' })
+  @ApiUnauthorizedResponse({ description: 'Login as a hotel moderator.' })
+  @ApiForbiddenResponse({ description: 'Hotel moderator role required.' })
+  @ApiNotFoundResponse({ description: 'Hotel not found or not owned by user.' })
+  listRooms(
+    @Param('id', ParseObjectIdPipe) hotelId: string,
+    @CurrentUser() user: JwtUser,
+  ) {
+    return this.hotelsService.listRooms(hotelId, user);
   }
 
   @Get(':id')

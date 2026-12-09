@@ -292,15 +292,23 @@ export class FlightBookingsService {
     flightId: string,
     providerId: string | undefined,
     page = 1,
+    status?: 'confirmed' | 'cancelled',
+    passengerQuery?: string,
   ) {
     const flight = await this.flightsService.findById(flightId);
     if (!providerId || flight.airlineId.toString() !== providerId) {
       throw new ForbiddenException('This flight is outside your airline');
     }
-    const filter = {
+    const filter: Record<string, unknown> = {
       'segments.flightId': new Types.ObjectId(flightId),
-      status: { $in: ['confirmed', 'cancelled'] },
+      status: status ?? { $in: ['confirmed', 'cancelled'] },
     };
+    if (passengerQuery?.trim()) {
+      filter['passengers.fullName'] = {
+        $regex: this.escapeRegex(passengerQuery.trim()),
+        $options: 'i',
+      };
+    }
     const result = await paginate(this.flightBookingModel, filter, page, {
       sort: { createdAt: -1 },
     });
@@ -331,16 +339,25 @@ export class FlightBookingsService {
   async exportFlightPassengersCsv(
     flightId: string,
     providerId: string | undefined,
+    status?: 'confirmed' | 'cancelled',
+    passengerQuery?: string,
   ): Promise<string> {
     const flight = await this.flightsService.findById(flightId);
     if (!providerId || flight.airlineId.toString() !== providerId) {
       throw new ForbiddenException('This flight is outside your airline');
     }
+    const filter: Record<string, unknown> = {
+      'segments.flightId': new Types.ObjectId(flightId),
+      status: status ?? { $in: ['confirmed', 'cancelled'] },
+    };
+    if (passengerQuery?.trim()) {
+      filter['passengers.fullName'] = {
+        $regex: this.escapeRegex(passengerQuery.trim()),
+        $options: 'i',
+      };
+    }
     const bookings = await this.flightBookingModel
-      .find({
-        'segments.flightId': new Types.ObjectId(flightId),
-        status: { $in: ['confirmed', 'cancelled'] },
-      })
+      .find(filter)
       .sort({ createdAt: -1 })
       .exec();
     const rows = [
@@ -366,6 +383,10 @@ export class FlightBookingsService {
   private csvCell(value: string): string {
     const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
     return `"${safe.replace(/"/g, '""')}"`;
+  }
+
+  private escapeRegex(value: string): string {
+    return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   }
 
   /** FLT-23: called only after PaymentsService verifies a Stripe success webhook. */
@@ -626,7 +647,7 @@ export class FlightBookingsService {
           .toISO() ?? flight.arrivalTime.toISOString();
         document
           .fontSize(11)
-          .text(`${flight.flightNumber}: ${flight.departureAirportId} → ${flight.arrivalAirportId}`)
+          .text(`${flight.flightNumber}: ${airports.departure.iataCode} → ${airports.arrival.iataCode}`)
           .text(`Departure: ${new Date(flight.departureTime).toISOString()} (UTC)`)
           .text(`Arrival: ${new Date(flight.arrivalTime).toISOString()} (UTC)`)
           .text(`Departure local: ${departureLocal} (${airports.departure.timezone})`)

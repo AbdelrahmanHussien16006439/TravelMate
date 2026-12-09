@@ -27,6 +27,7 @@ import { CreateHotelBookingDto } from './dto/create-hotel-booking.dto';
 import { HotelModeratorReservationsQueryDto } from './dto/hotel-moderator-reservations-query.dto';
 import { MyHotelBookingsQueryDto } from './dto/my-hotel-bookings-query.dto';
 import { HOTEL_BOOKING_HOLD_MINUTES } from './hotel-bookings.constants';
+import { formatDateText, formatMoneyText } from '../../common/utils/money-text';
 import { HotelBooking } from './schemas/hotel-booking.schema';
 import { RoomNight } from './schemas/room-night.schema';
 
@@ -397,6 +398,9 @@ export class HotelBookingsService {
     if (!booking) throw new NotFoundException('Hotel booking not found');
 
     const paymentDetails = await this.getPaymentDetails(booking, userId);
+    const review = booking.status === 'completed'
+      ? await this.reviewsService.findForBooking(bookingId, userId)
+      : null;
     const bookingData = booking.toObject() as unknown as Record<
       string,
       unknown
@@ -417,6 +421,7 @@ export class HotelBookingsService {
       })),
       payment: paymentDetails.payment,
       refund: paymentDetails.refund,
+      review,
     };
   }
 
@@ -532,7 +537,7 @@ export class HotelBookingsService {
       await this.notificationsService.notify(
         userId,
         'REFUND_CREATED',
-        `A refund of ${refundPreview.refundAmount} ${this.paymentsService.getPlatformCurrency()} for hotel reservation ${cancelled.bookingReference ?? cancelled._id.toString()} is ${refund.status}.`,
+        `A refund of ${formatMoneyText(refundPreview.refundAmount, this.paymentsService.getPlatformCurrency())} for hotel reservation ${cancelled.bookingReference ?? cancelled._id.toString()} has been started.`,
         `/hotel-bookings/${cancelled._id.toString()}`,
       );
     }
@@ -541,7 +546,7 @@ export class HotelBookingsService {
   }
 
   /**
-   * Called after Stripe webhook verification. TODO (Member 4): dispatch hotel
+   * Called after Stripe webhook verification to dispatch hotel
    * payments here; PaymentsService currently implements flight dispatch only.
    */
   async onPaymentSucceeded(bookingId: string): Promise<void> {
@@ -603,7 +608,7 @@ export class HotelBookingsService {
     await this.notificationsService.notify(
       confirmed.userId.toString(),
       'BOOKING_CONFIRMED',
-      `Your hotel reservation ${reference} at ${hotel.name} is confirmed for ${this.toDateLabel(confirmed.checkIn)} to ${this.toDateLabel(confirmed.checkOut)}.`,
+      `Your hotel reservation ${reference} at ${hotel.name} is confirmed for ${formatDateText(confirmed.checkIn)} to ${formatDateText(confirmed.checkOut)}.`,
       `/hotel-bookings/${confirmed._id.toString()}`,
     );
   }

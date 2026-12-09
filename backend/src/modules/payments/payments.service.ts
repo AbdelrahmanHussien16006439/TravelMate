@@ -18,6 +18,7 @@ import { FlightBookingsService } from '../flight-bookings/flight-bookings.servic
 import { HotelBookingsService } from '../hotel-bookings/hotel-bookings.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { Payment } from './schemas/payment.schema';
+import { formatMoneyText } from '../../common/utils/money-text';
 import { Refund } from './schemas/refund.schema';
 import {
   STRIPE_THREE_DECIMAL_CURRENCIES,
@@ -30,6 +31,7 @@ export type BookingType = 'flight' | 'hotel';
 @Injectable()
 export class PaymentsService {
   private readonly platformCurrency: string;
+  private readonly paymentCreationRequests = new Map<string, Promise<{ paymentId: string; clientSecret: string }>>();
 
   constructor(
     @InjectModel(Payment.name)
@@ -196,7 +198,7 @@ export class PaymentsService {
       await this.notifyRefundSafely(
         payment.userId.toString(),
         'REFUND_CREATED',
-        `A refund of ${amount} ${this.platformCurrency} for your booking has been created.`,
+        `A refund of ${formatMoneyText(amount, this.platformCurrency)} for your booking has been started.`,
         payment.bookingType,
         payment.bookingId.toString(),
       );
@@ -205,7 +207,7 @@ export class PaymentsService {
       await this.notifyRefundSafely(
         payment.userId.toString(),
         'REFUND_REFUNDED',
-        `Your refund of ${amount} ${this.platformCurrency} has been completed.`,
+        `Your refund of ${formatMoneyText(amount, this.platformCurrency)} has been completed.`,
         payment.bookingType,
         payment.bookingId.toString(),
       );
@@ -254,7 +256,7 @@ export class PaymentsService {
     } catch (error) {
       this.throwStripeGatewayException(error);
     }
-    if (intent.status !== 'requires_payment_method' && !testPaymentMethod) {
+    if (!testPaymentMethod) {
       if (!intent.client_secret) {
         throw new BadRequestException('PaymentIntent is not available for retry');
       }
@@ -359,8 +361,8 @@ export class PaymentsService {
               payment.userId.toString(),
               nextStatus === 'refunded' ? 'REFUND_REFUNDED' : 'REFUND_FAILED',
               nextStatus === 'refunded'
-                ? `Your refund of ${refund.amount} ${payment.currency} has been completed.`
-                : `Your refund of ${refund.amount} ${payment.currency} could not be processed.`,
+                ? `Your refund of ${formatMoneyText(refund.amount, payment.currency)} has been completed.`
+                : `Your refund of ${formatMoneyText(refund.amount, payment.currency)} could not be processed.`,
               refund.bookingType,
               refund.bookingId.toString(),
             );
@@ -477,6 +479,60 @@ export class PaymentsService {
     const amount = bookingType === 'hotel'
       ? await this.hotelBookingsService.getAmountForPayment(bookingId, userId)
       : await this.flightBookingsService.getAmountForPayment(bookingId, userId);
+
+    const requestKey = `${userId}:${bookingType}:${bookingId}`;
+    const existingRequest = this.paymentCreationRequests.get(requestKey);
+    if (existingRequest) return existingRequest;
+
+    const request = this.createOrReusePendingPayment(
+      bookingType,
+      bookingId,
+      amount,
+      userId,
+      testPaymentMethod,
+    );
+    this.paymentCreationRequests.set(requestKey, request);
+
+    try {
+      return await request;
+    } finally {
+      if (this.paymentCreationRequests.get(requestKey) === request) {
+        this.paymentCreationRequests.delete(requestKey);
+      }
+    }
+  }
+
+  private async createOrReusePendingPayment(
+    bookingType: BookingType,
+    bookingId: string,
+    amount: number,
+    userId: string,
+    testPaymentMethod?: string,
+  ): Promise<{ paymentId: string; clientSecret: string }> {
+    const pendingPayment = await this.paymentModel
+      .findOne({ userId, bookingType, bookingId, status: 'pending' })
+      .exec();
+
+    if (pendingPayment) {
+      if (pendingPayment.amount !== amount) {
+        throw new BadRequestException('The booking amount no longer matches this payment');
+      }
+      let intent: Stripe.PaymentIntent;
+      try {
+        intent = await this.stripe.paymentIntents.retrieve(
+          pendingPayment.stripePaymentIntentId,
+        );
+      } catch (error) {
+        this.throwStripeGatewayException(error);
+      }
+      if (!intent.client_secret) {
+        throw new InternalServerErrorException('Stripe did not return a client secret');
+      }
+      return {
+        paymentId: pendingPayment._id.toString(),
+        clientSecret: intent.client_secret,
+      };
+    }
 
     return this.createPayment(
       bookingType,

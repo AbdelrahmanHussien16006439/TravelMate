@@ -155,6 +155,8 @@ export class FlightModeratorBookingsController {
 
   @Get(':id/bookings')
   @ApiQuery({ name: 'page', required: false, type: Number, example: 1 })
+  @ApiQuery({ name: 'status', required: false, enum: ['confirmed', 'cancelled'] })
+  @ApiQuery({ name: 'q', required: false, type: String })
   @ApiOperation({ summary: 'List bookings and cabin inventory for my flight (FLT-29)' })
   bookings(
     @Param('id', ParseObjectIdPipe) flightId: string,
@@ -165,6 +167,8 @@ export class FlightModeratorBookingsController {
       flightId,
       user.providerId,
       query.page ?? 1,
+      query.status,
+      query.q,
     );
   }
 
@@ -173,12 +177,15 @@ export class FlightModeratorBookingsController {
   @ApiOperation({ summary: 'Download my flight passenger list as CSV (FLT-29)' })
   async exportPassengers(
     @Param('id', ParseObjectIdPipe) flightId: string,
+    @Query() query: ModeratorBookingsQueryDto,
     @CurrentUser() user: JwtUser,
     @Res() response: Response,
   ): Promise<void> {
     const csv = await this.flightBookingsService.exportFlightPassengersCsv(
       flightId,
       user.providerId,
+      query.status,
+      query.q,
     );
     response.setHeader('Content-Type', 'text/csv; charset=utf-8');
     response.setHeader(

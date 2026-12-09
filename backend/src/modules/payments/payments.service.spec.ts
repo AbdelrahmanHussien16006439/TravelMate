@@ -41,7 +41,9 @@ describe('PaymentsService', () => {
     paymentModel = {
       create: jest.fn(),
       findById: jest.fn(),
-      findOne: jest.fn(),
+      findOne: jest.fn().mockReturnValue({
+        exec: jest.fn().mockResolvedValue(null),
+      }),
       findOneAndUpdate: jest.fn(),
       find: jest.fn(),
     };
@@ -176,6 +178,42 @@ describe('PaymentsService', () => {
     );
   });
 
+  it('reuses an existing pending intent when payment setup is requested again', async () => {
+    const pendingPayment = {
+      _id: new Types.ObjectId(),
+      stripePaymentIntentId: 'pi_existing',
+      amount: 10.5,
+      status: 'pending',
+    };
+    paymentModel.findOne.mockReturnValue({
+      exec: jest.fn().mockResolvedValue(pendingPayment),
+    });
+
+    await expect(
+      service.createPaymentForBooking('flight', 'booking-existing', 'user-1'),
+    ).resolves.toEqual({
+      paymentId: pendingPayment._id.toString(),
+      clientSecret: 'secret_retry',
+    });
+    expect(stripe.paymentIntents.create).not.toHaveBeenCalled();
+    expect(paymentModel.create).not.toHaveBeenCalled();
+    expect(stripe.paymentIntents.retrieve).toHaveBeenCalledWith('pi_existing');
+  });
+
+  it('creates only one pending payment when payment setup requests overlap', async () => {
+    paymentModel.create.mockResolvedValue({ _id: new Types.ObjectId() });
+
+    const [first, second] = await Promise.all([
+      service.createPaymentForBooking('flight', 'booking-concurrent', 'user-1'),
+      service.createPaymentForBooking('flight', 'booking-concurrent', 'user-1'),
+    ]);
+
+    expect(first).toEqual(second);
+    expect(paymentModel.findOne).toHaveBeenCalledTimes(1);
+    expect(stripe.paymentIntents.create).toHaveBeenCalledTimes(1);
+    expect(paymentModel.create).toHaveBeenCalledTimes(1);
+  });
+
   it('cancels a pending Stripe intent and records its payment state', async () => {
     const payment = {
       status: 'pending',
@@ -219,7 +257,7 @@ describe('PaymentsService', () => {
       1,
       expect.any(String),
       'REFUND_CREATED',
-      expect.stringContaining('has been created'),
+      expect.stringContaining('has been started'),
       expect.stringContaining('/flight-bookings/'),
     );
     expect(notificationsService.notify).toHaveBeenCalledWith(
@@ -396,6 +434,25 @@ describe('PaymentsService', () => {
     expect(stripe.paymentIntents.confirm).toHaveBeenCalledWith('pi_retry', {
       payment_method: 'pm_card_visa',
     });
+  });
+
+  it('returns the existing client secret for a card retry without confirming an empty payment method', async () => {
+    const bookingId = new Types.ObjectId();
+    paymentModel.findOne.mockReturnValue({
+      exec: jest.fn().mockResolvedValue({
+        _id: new Types.ObjectId(),
+        userId: 'user-1',
+        bookingType: 'flight',
+        bookingId,
+        amount: 10.5,
+        stripePaymentIntentId: 'pi_retry_without_method',
+        status: 'failed',
+      }),
+    });
+
+    await expect(service.retryPayment('payment-retry', 'user-1'))
+      .resolves.toMatchObject({ clientSecret: 'secret_retry' });
+    expect(stripe.paymentIntents.confirm).not.toHaveBeenCalled();
   });
 
   it('maps Stripe credential errors during retry lookup to 503', async () => {

@@ -12,6 +12,8 @@ import { UpdateBaggagePolicyDto } from './dto/update-baggage-policy.dto';
 import { UpdateCancellationPolicyDto } from './dto/update-cancellation-policy.dto';
 import { UpdateAirlineDto } from './dto/update-airline.dto';
 import { Airline } from './schemas/airline.schema';
+import { ListAirlinesQueryDto } from './dto/list-airlines-query.dto';
+import { paginate } from '../../common/utils/pagination';
 
 @Injectable()
 export class AirlinesService {
@@ -37,6 +39,19 @@ export class AirlinesService {
     const airline = await this.airlineModel.findById(id).exec();
     if (!airline) throw new NotFoundException('Airline not found');
     return airline;
+  }
+
+  async list(query: ListAirlinesQueryDto) {
+    const filter: Record<string, unknown> = {};
+    const term = query.q?.trim();
+    if (term) {
+      const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      filter.$or = [
+        { name: { $regex: escaped, $options: 'i' } },
+        { code: { $regex: escaped, $options: 'i' } },
+      ];
+    }
+    return paginate(this.airlineModel, filter, query.page, { sort: { name: 1 } });
   }
 
   async update(id: string, dto: UpdateAirlineDto, user: JwtUser): Promise<Airline> {

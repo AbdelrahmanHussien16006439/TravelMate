@@ -15,6 +15,8 @@ import { Room, RoomDateRange } from './schemas/room.schema';
 describe('HotelsService basics', () => {
   let service: HotelsService;
   let hotelModel: {
+    find: jest.Mock;
+    countDocuments: jest.Mock;
     findById: jest.Mock;
     findByIdAndUpdate: jest.Mock;
     findOneAndUpdate: jest.Mock;
@@ -44,6 +46,8 @@ describe('HotelsService basics', () => {
 
   beforeEach(() => {
     hotelModel = {
+      find: jest.fn(),
+      countDocuments: jest.fn(),
       findById: jest.fn(),
       findByIdAndUpdate: jest.fn(),
       findOneAndUpdate: jest.fn(),
@@ -123,6 +127,68 @@ describe('HotelsService basics', () => {
     });
 
     await expect(service.findById('missing')).rejects.toBeInstanceOf(NotFoundException);
+  });
+
+  it('lists hotels with escaped name and address search, pagination, and reference population', async () => {
+    const hotels = [{ name: 'Nile View' }];
+    const queryBuilder = {
+      sort: jest.fn().mockReturnThis(),
+      skip: jest.fn().mockReturnThis(),
+      limit: jest.fn().mockReturnThis(),
+      populate: jest.fn().mockReturnThis(),
+      exec: jest.fn().mockResolvedValue(hotels),
+    };
+    hotelModel.find.mockReturnValue(queryBuilder);
+    hotelModel.countDocuments.mockReturnValue({ exec: jest.fn().mockResolvedValue(1) });
+
+    await expect(service.list({ page: 2, q: 'Nile.*' })).resolves.toEqual({
+      data: hotels,
+      page: 2,
+      limit: 10,
+      total: 1,
+      totalPages: 1,
+    });
+    const filter = hotelModel.find.mock.calls[0][0] as {
+      $or: Array<{ name: RegExp; address: RegExp }>;
+    };
+    expect(filter.$or[0].name).toEqual(/Nile\.\*/i);
+    expect(filter.$or[1].address).toEqual(/Nile\.\*/i);
+    expect(queryBuilder.skip).toHaveBeenCalledWith(10);
+    expect(queryBuilder.limit).toHaveBeenCalledWith(10);
+    expect(queryBuilder.populate).toHaveBeenCalledWith('cityId countryId');
+  });
+
+  it('lists all owned hotel rooms including inactive ones', async () => {
+    const hotelId = '64b000000000000000000001';
+    const rooms = [
+      { name: 'Active room', isActive: true },
+      { name: 'Inactive room', isActive: false },
+    ];
+    hotelModel.findById.mockReturnValue({
+      populate: jest.fn().mockReturnValue({
+        exec: jest.fn().mockResolvedValue({ _id: hotelId }),
+      }),
+    });
+    const roomQuery = {
+      sort: jest.fn().mockReturnThis(),
+      exec: jest.fn().mockResolvedValue(rooms),
+    };
+    roomModel.find.mockReturnValue(roomQuery);
+
+    await expect(
+      service.listRooms(hotelId, { providerId: hotelId } as JwtUser),
+    ).resolves.toBe(rooms);
+    expect(roomModel.find).toHaveBeenCalledWith({ hotelId });
+    expect(roomQuery.sort).toHaveBeenCalledWith({ name: 1 });
+  });
+
+  it('does not list rooms for a hotel owned by another moderator', async () => {
+    const hotelId = '64b000000000000000000001';
+
+    await expect(
+      service.listRooms(hotelId, { providerId: '64b000000000000000000002' } as JwtUser),
+    ).rejects.toBeInstanceOf(NotFoundException);
+    expect(roomModel.find).not.toHaveBeenCalled();
   });
 
   it('updates activation state and rating with validators enabled', async () => {
