@@ -1415,3 +1415,9 @@ Prompt:
 How the output was used:
 "Added the itinerary list and create form, SSR editor with itinerary/day editing and public visibility, sequential day reorder/delete, city-group display, and activity forms with shared currency and image upload controls. Lint passed. Production build could not load the installed Next SWC binary; direct TypeScript checking found unrelated missing PageProps/LayoutProps names in existing Member 1 files."
 ================================================
+### Member 7 - 2026-12-09 - ITN-10, ITN-12
+Prompt:
+"Fix itinerary form submission types, show backend activity errors, map the full-itinerary image upload response to the uploaded image, add editor title metadata, and reformat the editor for evaluation readability. Run frontend lint and push the fix."
+How the output was used:
+"Set the form buttons to submit, added noValidate to ActivityForm, extracted the new image from the returned itinerary, added title metadata, and reformatted ItineraryEditor. Frontend lint passed."
+================================================
