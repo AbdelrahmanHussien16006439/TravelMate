@@ -24,6 +24,11 @@ import mongoose, { Types } from 'mongoose';
 import Stripe from 'stripe';
 import { BCRYPT_SALT_ROUNDS } from '../modules/users/users.constants';
 import { DEMO_AIRLINES, DEMO_EMAIL_DOMAIN, DEMO_HOTELS } from './demo-data';
+import {
+  EXTRA_AIRLINE_CODES,
+  EXTRA_HOTEL_NAMES,
+  seedExtras,
+} from './eval-extras';
 
 /* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-return, @typescript-eslint/restrict-template-expressions, @typescript-eslint/no-unnecessary-type-assertion */
 type Doc = Record<string, any>;
@@ -41,12 +46,13 @@ const EVAL_SUMMARY_FILE =
     'TravelMate eval files',
     'seed-summary.txt',
   );
-const AIRLINE_CODES = ['PH', 'RS', 'SW', 'SPX']; // SPX = AL3, created live
+const AIRLINE_CODES = ['PH', 'RS', 'SW', 'SPX', ...EXTRA_AIRLINE_CODES]; // SPX = AL3, created live
 const HOTEL_NAMES = [
   'Nile Grand Hotel Cairo',
   'Zamalek Garden Inn',
   'Dubai Creek Hotel',
   'Karnak Palace Hotel',
+  ...EXTRA_HOTEL_NAMES,
 ];
 const TIERS = [
   { daysBefore: 7, refundPercent: 100 },
@@ -1475,6 +1481,27 @@ async function seed(db: Db, stripe: Stripe) {
       .updateOne({ _id: U('u3')._id }, { $set: { status: 'suspended' } });
   }
 
+  /* Extra browsing data (more flights, hotels, stories, trip ideas) that avoids every Seed List row */
+  let extrasNote = 'extras skipped (--no-extras)';
+  if (!process.argv.includes('--no-extras')) {
+    const reservedRouteDates = new Set(
+      Object.values(F).map((fl) => {
+        const from = airports.find((a) => a._id.equals(fl.departureAirportId))!;
+        const to = airports.find((a) => a._id.equals(fl.arrivalAirportId))!;
+        const date = DateTime.fromJSDate(fl.departureTime)
+          .setZone(from.timezone)
+          .toISODate();
+        return `${from.iataCode}-${to.iataCode}-${date}`;
+      }),
+    );
+    const n = await seedExtras(db, {
+      D,
+      reservedRouteDates,
+      authors: users.filter((u) => /^r\d+@/.test(u.email)),
+    });
+    extrasNote = `extras: ${n.flights} flights (Atlas Connect AC, Nimbus Air NB), ${n.hotels} hotels / ${n.rooms} rooms outside Cairo and Dubai, ${n.posts} stories, ${n.itineraries} trip ideas`;
+  }
+
   /* Time-sensitive rows */
   await reapply(db, ['--lock', '--hold']);
 
@@ -1488,6 +1515,7 @@ async function seed(db: Db, stripe: Stripe) {
   log(
     `EVALUATION SEED  D = ${iso(0)}  (all amounts EGP, password for every account: ${EVAL_PASSWORD})`,
   );
+  log(extrasNote);
   log('');
   log('ACCOUNTS');
   log(
