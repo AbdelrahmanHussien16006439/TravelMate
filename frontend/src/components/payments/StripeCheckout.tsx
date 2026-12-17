@@ -5,7 +5,7 @@ import { Elements, PaymentElement, useElements, useStripe } from "@stripe/react-
 import { useCallback, useEffect, useState } from "react";
 import { api } from "@/lib/api/client";
 import { Button, Card, FormErrors, LoadingState } from "@/components/ui";
-import { formatMoney } from "@/lib/format";
+import { formatMoney, PLATFORM_CURRENCY } from "@/lib/format";
 import type { BookingPaymentStatus, BookingType, PaymentIntentResponse } from "./types";
 
 const stripePromise = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
@@ -101,7 +101,7 @@ export function StripeCheckout({
   bookingType,
   bookingId,
   amount,
-  currency = "USD",
+  currency = PLATFORM_CURRENCY,
   onPaid,
 }: StripeCheckoutProps) {
   const [intent, setIntent] = useState<PaymentIntentResponse | null>(null);

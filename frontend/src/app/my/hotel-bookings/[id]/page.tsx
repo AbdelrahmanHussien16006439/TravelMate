@@ -3,7 +3,7 @@ import { Badge, Card, ErrorState, PageHeader, StatusBadge } from "@/components/u
 import { BookingActions } from "@/components/hotel-bookings/BookingActions";
 import type { HotelBookingDetail } from "@/components/hotel-bookings/types";
 import { ApiError, serverApi } from "@/lib/api/server";
-import { formatDate, formatDateTime, formatMoney } from "@/lib/format";
+import { formatDate, formatDateTime, formatMoney, PLATFORM_CURRENCY } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -76,7 +76,7 @@ export default async function HotelBookingDetailsPage({ params }: { params: Prom
             {booking.refund ? (
               <div className="mt-4 space-y-3">
                 <div className="flex items-center justify-between gap-3"><span className="text-sm text-muted">Status</span><StatusBadge status={booking.refund.status} /></div>
-                <div className="flex items-center justify-between gap-3"><span className="text-sm text-muted">Amount</span><span className="font-semibold">{formatMoney(booking.refund.amount, booking.payment?.currency ?? "USD")}</span></div>
+                <div className="flex items-center justify-between gap-3"><span className="text-sm text-muted">Amount</span><span className="font-semibold">{formatMoney(booking.refund.amount, booking.payment?.currency ?? PLATFORM_CURRENCY)}</span></div>
                 <Badge tone="blue">{booking.refund.refundPercent}% refund</Badge>
                 <p className="text-xs text-muted">Created {formatDateTime(booking.refund.createdAt)}</p>
               </div>

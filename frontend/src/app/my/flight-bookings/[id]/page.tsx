@@ -12,7 +12,7 @@ import type {
   FlightPageDetails,
 } from "@/components/flight-bookings/types";
 import { ApiError, serverApi } from "@/lib/api/server";
-import { formatDate, formatDateTime, formatMoney } from "@/lib/format";
+import { formatDate, formatDateTime, formatMoney, PLATFORM_CURRENCY } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -247,7 +247,7 @@ export default async function FlightBookingDetailsPage({
                 <div className="flex items-center justify-between gap-3">
                   <span className="text-sm text-muted">Amount</span>
                   <span className="font-semibold">
-                    {formatMoney(booking.refund.amount, booking.payment?.currency ?? "USD")}
+                    {formatMoney(booking.refund.amount, booking.payment?.currency ?? PLATFORM_CURRENCY)}
                   </span>
                 </div>
                 <Badge tone="blue">{booking.refund.refundPercent}% refund</Badge>

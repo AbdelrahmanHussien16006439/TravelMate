@@ -1,7 +1,10 @@
 // Formatting helpers (Member 1). Use these everywhere so money and dates look the same (GEN-17).
 
 /** formatMoney(1234.5, "USD") → "$1,234.50" */
-export function formatMoney(amount: number, currency = "USD"): string {
+/** Currency the platform charges in (backend PLATFORM_CURRENCY). Prices without an explicit currency use it. */
+export const PLATFORM_CURRENCY = process.env.NEXT_PUBLIC_PLATFORM_CURRENCY || "EGP";
+
+export function formatMoney(amount: number, currency = PLATFORM_CURRENCY): string {
   try {
     return new Intl.NumberFormat("en-US", { style: "currency", currency }).format(amount);
   } catch {
