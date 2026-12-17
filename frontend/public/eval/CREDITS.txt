@@ -1,0 +1,16 @@
+Photos from Wikimedia Commons, resized to 1200 px wide. Licences: public domain, CC0, CC BY or CC BY-SA as listed.
+
+eval-photo-1.jpg: "Lobby lounge of Amantaka Suite Amantaka luxury Resort & Hotel Luang Prabang Laos.jpg" by Basile Morin, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Lobby_lounge_of_Amantaka_Suite_Amantaka_luxury_Resort_%26_Hotel_Luang_Prabang_Laos.jpg
+eval-photo-2.jpg: "Swimming pool of Khan Pool Suite in Amantaka luxury Resort & Hotel in Luang Prabang Laos.jpg" by Basile Morin, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Swimming_pool_of_Khan_Pool_Suite_in_Amantaka_luxury_Resort_%26_Hotel_in_Luang_Prabang_Laos.jpg
+eval-photo-3.jpg: "Canopy bed of Amantaka Suite in Amantaka luxury Resort & Hotel in Luang Prabang Laos.jpg" by Basile Morin, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Canopy_bed_of_Amantaka_Suite_in_Amantaka_luxury_Resort_%26_Hotel_in_Luang_Prabang_Laos.jpg
+eval-photo-4.jpg: "Lobby hall with couches and chandelier at The Fullerton Bay Hotel Singapore.jpg" by Basile Morin, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Lobby_hall_with_couches_and_chandelier_at_The_Fullerton_Bay_Hotel_Singapore.jpg
+eval-photo-5.jpg: "The view of Dubai Creek.jpg" by Phil6007, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:The_view_of_Dubai_Creek.jpg
+eval-photo-6.jpg: "All Gizah Pyramids.jpg" by Ricardo Liberato, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:All_Gizah_Pyramids.jpg
+eval-photo-7.jpg: "The Khan el-Khalili market in Cairo, Egypt (2743501345).jpg" by V Manninen from Funland, CC BY 2.0, https://commons.wikimedia.org/wiki/File:The_Khan_el-Khalili_market_in_Cairo,_Egypt_(2743501345).jpg
+eval-photo-8.jpg: "Felucca (2427859095).jpg" by Jerome Bon from Paris, France, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Felucca_(2427859095).jpg
+eval-photo-9.jpg: "Columns in Karnak Temple , Luxor.JPG" by Belmahdy, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Columns_in_Karnak_Temple_,_Luxor.JPG
+eval-photo-10.jpg: "Berber guide walking the dunes of the Sahara - Morocco.jpg" by Mustang Joe, CC0, https://commons.wikimedia.org/wiki/File:Berber_guide_walking_the_dunes_of_the_Sahara_-_Morocco.jpg
+eval-photo-11.jpg: "Mercado de Khan el-Khalili, El Cairo, Egipto4.jpg" by Diego Delso, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Mercado_de_Khan_el-Khalili,_El_Cairo,_Egipto4.jpg
+eval-photo-12.jpg: "Abra ferry boats, Dubai Creek.jpg" by Jpbowen, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Abra_ferry_boats,_Dubai_Creek.jpg
+
+eval-logo-*.png: generated placeholder logos (fictional airlines).
