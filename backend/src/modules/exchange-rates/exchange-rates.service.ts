@@ -65,7 +65,10 @@ export class ExchangeRatesService implements OnModuleInit {
         return;
       }
 
-      const url = new URL(FX_RATES_API_URL);
+      // FXRATES_API_URL lets us point at a bad URL to demo the cached-rates fallback (evaluation FXF).
+      const url = new URL(
+        this.configService.get<string>('FXRATES_API_URL') || FX_RATES_API_URL,
+      );
       url.searchParams.set('api_key', apiKey);
       url.searchParams.set('base', 'USD');
       url.searchParams.set('resolution', '1d');
@@ -175,10 +178,14 @@ export class ExchangeRatesService implements OnModuleInit {
     const rates = new Map<string, number>();
     for (const [currency, rate] of Object.entries(payload.rates)) {
       const code = currency.toUpperCase();
+      // The provider also lists crypto tokens (e.g. "OP"); skip anything that is not a valid ISO rate.
       if (!/^[A-Z]{3}$/.test(code) || !Number.isFinite(rate) || rate <= 0) {
-        throw new Error('FXRatesAPI returned an invalid rate');
+        continue;
       }
       rates.set(code, rate);
+    }
+    if (rates.size === 0) {
+      throw new Error('FXRatesAPI returned no valid rates');
     }
     return rates;
   }

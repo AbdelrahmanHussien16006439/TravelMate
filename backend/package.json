@@ -20,7 +20,9 @@
     "test:e2e": "jest --config ./test/jest-e2e.json",
     "seed:admin": "ts-node src/seeds/admin.seed.ts",
     "seed:reference": "ts-node src/modules/reference-data/reference-data.seed.ts",
-    "seed:demo": "ts-node src/seeds/demo.seed.ts"
+    "seed:demo": "ts-node src/seeds/demo.seed.ts",
+    "seed:eval": "ts-node src/seeds/eval.seed.ts",
+    "seed:eval:reapply": "ts-node src/seeds/eval.seed.ts --reapply"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.1",
