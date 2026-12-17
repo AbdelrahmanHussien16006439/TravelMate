@@ -33,7 +33,7 @@ describe('HotelsService search and availability', () => {
     isActive: true,
     pricePerNight: 100,
     maxOccupancy: 2,
-    availabilityRanges: [{ startDate: date('2026-12-01'), endDate: date('2026-12-31') }],
+    availabilityRanges: [{ startDate: date('2030-12-01'), endDate: date('2030-12-31') }],
     blockedRanges: [],
     toObject: () => ({ name: 'Room', pricePerNight: 100, ...overrides }),
     ...overrides,
@@ -63,8 +63,8 @@ describe('HotelsService search and availability', () => {
 
   const searchDto = (overrides: Partial<SearchHotelsDto> = {}): SearchHotelsDto => ({
     cityId: 'cairo',
-    checkIn: '2026-12-10',
-    checkOut: '2026-12-12',
+    checkIn: '2030-12-10',
+    checkOut: '2030-12-12',
     guests: 3,
     rooms: 2,
     page: 1,
@@ -89,7 +89,7 @@ describe('HotelsService search and availability', () => {
 
   it('excludes a hotel when its rooms are blocked for any night or have too little capacity', async () => {
     const blocked = room({
-      blockedRanges: [{ startDate: date('2026-12-11'), endDate: date('2026-12-11') }],
+      blockedRanges: [{ startDate: date('2030-12-11'), endDate: date('2030-12-11') }],
     });
     const tooSmall = room({ maxOccupancy: 1 });
     hotelModel.find.mockReturnValue({
@@ -117,16 +117,16 @@ describe('HotelsService search and availability', () => {
         sort: jest.fn().mockReturnValue(query([reservedRoom, freeRoom])),
       });
     hotelBookingsService.findRoomNights.mockResolvedValueOnce([
-      { roomId: reservedRoom._id, date: date('2026-12-10'), bookingReference: 'HTL-BOOKED-1' },
+      { roomId: reservedRoom._id, date: date('2030-12-10'), bookingReference: 'HTL-BOOKED-1' },
     ]).mockResolvedValueOnce([
-      { roomId: reservedRoom._id, date: date('2026-12-10'), bookingReference: 'HTL-BOOKED-1' },
+      { roomId: reservedRoom._id, date: date('2030-12-10'), bookingReference: 'HTL-BOOKED-1' },
     ]);
 
     const results = await service.search(searchDto({ rooms: 1, guests: 1 }));
     const freeRooms = await service.getFreeRooms(
       hotelId.toString(),
-      '2026-12-10',
-      '2026-12-12',
+      '2030-12-10',
+      '2030-12-12',
     );
 
     expect(results.data[0].availableRoomCount).toBe(1);
@@ -134,8 +134,8 @@ describe('HotelsService search and availability', () => {
     expect(hotelBookingsService.findRoomNights).toHaveBeenNthCalledWith(
       1,
       [reservedRoom._id.toString(), freeRoom._id.toString()],
-      date('2026-12-10'),
-      date('2026-12-12'),
+      date('2030-12-10'),
+      date('2030-12-12'),
     );
   });
 
@@ -179,7 +179,7 @@ describe('HotelsService search and availability', () => {
     await expect(service.search(searchDto({ checkIn: '2020-01-01' }))).rejects.toBeInstanceOf(
       BadRequestException,
     );
-    await expect(service.search(searchDto({ checkOut: '2026-12-10' }))).rejects.toBeInstanceOf(
+    await expect(service.search(searchDto({ checkOut: '2030-12-10' }))).rejects.toBeInstanceOf(
       BadRequestException,
     );
   });
@@ -191,13 +191,13 @@ describe('HotelsService search and availability', () => {
     });
     const free = room({ pricePerNight: 125 });
     const unavailable = room({
-      blockedRanges: [{ startDate: date('2026-12-11'), endDate: date('2026-12-11') }],
+      blockedRanges: [{ startDate: date('2030-12-11'), endDate: date('2030-12-11') }],
     });
     roomModel.find.mockReturnValue({
       sort: jest.fn().mockReturnValue(query([free, unavailable])),
     });
 
-    const result = await service.getFreeRooms(hotelId.toString(), '2026-12-10', '2026-12-12');
+    const result = await service.getFreeRooms(hotelId.toString(), '2030-12-10', '2030-12-12');
     expect(result).toHaveLength(1);
     expect(result[0].totalStayPrice).toBe(250);
   });
