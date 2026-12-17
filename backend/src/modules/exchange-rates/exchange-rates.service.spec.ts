@@ -42,7 +42,9 @@ function createService(options?: {
   });
   const model = { findOne, findOneAndUpdate } as unknown as Model<ExchangeRate>;
   const config = {
-    get: jest.fn().mockReturnValue(options?.apiKey ?? 'test-api-key'),
+    get: jest.fn((key: string) =>
+      key === 'FXRATES_API_KEY' ? (options?.apiKey ?? 'test-api-key') : undefined,
+    ),
   } as unknown as ConfigService;
   const referenceData = options?.referenceData ?? {
     isSupportedCurrency: jest.fn().mockResolvedValue(true),
